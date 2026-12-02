@@ -206,11 +206,11 @@ function PortalTable({ items, onEdit, onDelete }: { items: Portal[]; onEdit: (p:
           {items.map((p) => (
             <tr key={p.id} className="border-t border-surface-sunken hover:bg-accent-soft/20">
               <td className="px-4 py-3 font-semibold">{p.namaPortal}</td>
-              <td className="px-4 py-3 text-text-secondary">{p.fokus ?? "—"}</td>
-              <td className="px-4 py-3">{p.tipe ? <Chip>{p.tipe}</Chip> : "—"}</td>
+              <td className="px-4 py-3 text-text-secondary">{p.fokus ?? "-"}</td>
+              <td className="px-4 py-3">{p.tipe ? <Chip>{p.tipe}</Chip> : "-"}</td>
               <td className="px-4 py-3">{p.link && <a href={p.link} target="_blank" rel="noreferrer" className="text-accent-text hover:underline">Buka</a>}</td>
-              <td className="px-4 py-3 text-text-secondary">{p.cocokUntuk ?? "—"}</td>
-              <td className="max-w-60 truncate px-4 py-3 text-text-muted">{p.catatan ?? "—"}</td>
+              <td className="px-4 py-3 text-text-secondary">{p.cocokUntuk ?? "-"}</td>
+              <td className="max-w-60 truncate px-4 py-3 text-text-muted">{p.catatan ?? "-"}</td>
               <td className="px-4 py-3">
                 <div className="flex gap-1">
                   <button onClick={() => onEdit(p)} aria-label={`Edit ${p.namaPortal}`} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text">

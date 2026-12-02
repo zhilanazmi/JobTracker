@@ -105,7 +105,7 @@ export function CrudTable<T extends { id: string }>({
                 <tr key={row.id} className="border-t border-surface-sunken hover:bg-accent-soft/20">
                   {columns.map((c) => (
                     <td key={c.key} className={`px-4 py-3 ${c.className ?? ""}`}>
-                      {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? "—")}
+                      {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? "-")}
                     </td>
                   ))}
                   <td className="px-4 py-3">

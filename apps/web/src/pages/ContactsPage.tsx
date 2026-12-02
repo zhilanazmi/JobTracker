@@ -46,7 +46,7 @@ const columns: ColumnDef<Contact>[] = [
       );
     },
   },
-  { key: "statusFollowUp", label: "Status", render: (c) => (c.statusFollowUp ? <StatusBadge label={c.statusFollowUp} warnaToken={c.statusFollowUp === "Perlu Follow-up" ? "danger" : c.statusFollowUp === "Menunggu Balasan" ? "info" : "success"} /> : "—") },
+  { key: "statusFollowUp", label: "Status", render: (c) => (c.statusFollowUp ? <StatusBadge label={c.statusFollowUp} warnaToken={c.statusFollowUp === "Perlu Follow-up" ? "danger" : c.statusFollowUp === "Menunggu Balasan" ? "info" : "success"} /> : "-") },
   {
     key: "aksi", label: "Aksi",
     render: (c) => <FollowUpButton contact={c} />,

@@ -19,7 +19,7 @@ const columns: ColumnDef<Doc>[] = [
   { key: "versi", label: "Versi" },
   { key: "linkDrive", label: "Link Drive", render: (d) => <LinkCell url={d.linkDrive} label="Buka Drive" /> },
   { key: "updateTerakhir", label: "Update Terakhir", render: (d) => formatDate(d.updateTerakhir) },
-  { key: "status", label: "Status", render: (d) => (d.status ? <StatusBadge label={d.status} warnaToken={d.status === "Final" ? "success" : d.status === "Perlu Update" ? "warning" : "neutral"} /> : "—") },
+  { key: "status", label: "Status", render: (d) => (d.status ? <StatusBadge label={d.status} warnaToken={d.status === "Final" ? "success" : d.status === "Perlu Update" ? "warning" : "neutral"} /> : "-") },
   { key: "catatan", label: "Catatan", className: "max-w-52 truncate" },
 ];
 
@@ -41,7 +41,7 @@ export function DocumentsPage() {
       columns={columns}
       formFields={fields}
       emptyTitle="Belum ada dokumen"
-      emptyDesc="Rapihin berkas sebelum dibutuhkan — CV, portfolio, transkrip, semua di satu tempat."
+      emptyDesc="Rapihin berkas sebelum dibutuhkan: CV, portfolio, transkrip, semua di satu tempat."
       searchPlaceholder="Cari dokumen…"
     />
   );

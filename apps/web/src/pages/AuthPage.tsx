@@ -53,7 +53,7 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="mb-6 flex items-center justify-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-md border-2 border-text-primary bg-accent text-white shadow-clay-md">
+          <span className="flex h-14 w-14 items-center justify-center rounded-md border-2 border-text-primary bg-accent text-text-primary shadow-clay-md">
             <Briefcase size={26} aria-hidden />
           </span>
           <span className="text-[24px] font-extrabold leading-tight">Job Application<br />Manager</span>
@@ -78,7 +78,7 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
           <p className="mt-1 text-[13px] text-text-secondary">
             {mode === "login"
               ? "Masuk untuk lanjut ke dashboard."
-              : "Daftar = app langsung terisi data contoh biar kamu bisa lihat cara kerjanya."}
+              : "Buat akun untuk mulai mencatat lamaran kerjamu."}
           </p>
 
           <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-4" noValidate>
@@ -115,14 +115,10 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
             )}
 
             <Button type="submit" size="lg" loading={submit.isPending} disabled={!email || !password || (mode === "register" && !nama)}>
-              {mode === "login" ? "Masuk" : "Daftar & Isi Data Contoh"}
+              {mode === "login" ? "Masuk" : "Daftar"}
             </Button>
           </form>
         </div>
-
-        <p className="mt-4 text-center text-xs text-text-muted">
-          Data tersimpan di MySQL lokal — tidak ada yang dikirim ke mana pun.
-        </p>
       </div>
     </div>
   );

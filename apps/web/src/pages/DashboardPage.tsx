@@ -43,7 +43,7 @@ export function DashboardPage() {
         <MetricCard label="Interview/Tes" value={String(m.interviewTes)} icon={CalendarClock} iconColor="warning" />
         <MetricCard label="Offer/Diterima" value={String(m.offerDiterima)} icon={Trophy} iconColor="success" />
         <MetricCard label="Aktif Pipeline" value={String(m.aktifPipeline)} icon={Activity} iconColor="accent" />
-        <MetricCard label="Response Rate" value={m.responseRate == null ? "—" : `${m.responseRate}%`} icon={Percent} iconColor="info" />
+        <MetricCard label="Response Rate" value={m.responseRate == null ? "-" : `${m.responseRate}%`} icon={Percent} iconColor="info" />
       </div>
 
       <div className="grid grid-cols-1 gap-gap xl:grid-cols-[736fr_360fr]">
@@ -103,7 +103,7 @@ export function DashboardPage() {
                   <div className="flex items-center gap-2">
                     <span className="w-26 shrink-0 text-[13px] font-semibold">{f.stage}</span>
                     <div className="h-7 flex-1 rounded-pill bg-surface-sunken">
-                      <div className="flex h-7 items-center justify-end rounded-pill bg-accent pr-2 text-[13px] font-extrabold text-white" style={{ width: `${width}%` }}>
+                      <div className="flex h-7 items-center justify-end rounded-pill bg-accent pr-2 text-[13px] font-extrabold text-text-primary" style={{ width: `${width}%` }}>
                         {f.count}
                       </div>
                     </div>

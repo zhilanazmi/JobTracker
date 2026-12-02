@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, Plus, Download, LayoutGrid, Table2, X, CalendarClock, AlertTriangle, Flame, Briefcase, Pencil, Trash2 } from "lucide-react";
+import { Search, Plus, LayoutGrid, Table2, X, CalendarClock, AlertTriangle, Flame, Briefcase, Pencil, Trash2 } from "lucide-react";
 import { StatusBadge, Button, Select, Input, Textarea, Field, Card } from "@/components/ui";
 import { useApplications, useOptions, useChangeStatus, useTimeline, type Application } from "@/hooks/useDashboard";
 import { formatDate } from "@/lib/format";
@@ -146,7 +146,6 @@ export function TrackerPage() {
         <Select value={params.get("prioritas") ?? ""} onChange={(e) => setParam("prioritas", e.target.value)} className="!w-36" aria-label="Filter prioritas"><option value="">Semua prioritas</option>{priorities.map((p) => <option key={p.id} value={p.label}>{p.label}</option>)}</Select>
         {hasAnyFilter && <Button variant="ghost" size="sm" onClick={clearAllFilters}><X size={14} aria-hidden /> Bersihkan</Button>}
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" size="sm" aria-label="Export CSV" title="Segera tersedia"><Download size={16} aria-hidden /> CSV</Button>
           <Button size="sm" onClick={() => { setCreateError(null); create.reset(); setCreating(true); }}><Plus size={16} aria-hidden /> Tambah Lamaran</Button>
         </div>
       </div>
@@ -185,8 +184,8 @@ function TableView({ items, onSelect, onEdit, onDelete }: { items: Application[]
         <tbody>{items.map((a) => {
           const accent = rowAccent(a);
           const AccentIcon = accent?.icon;
-          return <tr key={a.id} onClick={() => onSelect(a)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onSelect(a)} aria-label={`Detail ${a.perusahaan} — ${a.posisi}`} className={`cursor-pointer border-t border-surface-sunken transition-colors hover:bg-accent-soft/20 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent ${accent?.cls ?? ""}`}>
-            <td className="px-4 py-3 whitespace-nowrap text-text-secondary">{formatDate(a.tglApply)}</td><td className="sticky left-0 z-10 bg-surface px-4 py-3 font-semibold whitespace-nowrap shadow-clay-sm">{accent && AccentIcon && <span title={accent.label} aria-label={accent.label}><AccentIcon size={13} aria-hidden className="mr-1.5 inline text-text-muted" /></span>}{a.perusahaan}</td><td className="px-4 py-3">{a.posisi}</td><td className="px-4 py-3 text-text-secondary">{a.lokasi ?? "—"}</td><td className="px-4 py-3"><StatusBadge label={a.status} /></td><td className="px-4 py-3">{a.prioritas ? <StatusBadge label={a.prioritas} /> : "—"}</td><td className={`px-4 py-3 whitespace-nowrap ${a.deadline && a.deadline < new Date().toISOString().slice(0, 10) ? "font-bold text-danger-text" : ""}`}>{formatDate(a.deadline)}</td><td className="px-4 py-3 whitespace-nowrap">{formatDate(a.tglInterview)}</td><td className="max-w-52 truncate px-4 py-3 text-text-secondary">{a.nextAction ?? "—"}</td>
+          return <tr key={a.id} onClick={() => onSelect(a)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onSelect(a)} aria-label={`Detail ${a.perusahaan}, posisi ${a.posisi}`} className={`cursor-pointer border-t border-surface-sunken transition-colors hover:bg-accent-soft/20 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent ${accent?.cls ?? ""}`}>
+            <td className="px-4 py-3 whitespace-nowrap text-text-secondary">{formatDate(a.tglApply)}</td><td className="sticky left-0 z-10 bg-surface px-4 py-3 font-semibold whitespace-nowrap shadow-clay-sm">{accent && AccentIcon && <span title={accent.label} aria-label={accent.label}><AccentIcon size={13} aria-hidden className="mr-1.5 inline text-text-muted" /></span>}{a.perusahaan}</td><td className="px-4 py-3">{a.posisi}</td><td className="px-4 py-3 text-text-secondary">{a.lokasi ?? "-"}</td><td className="px-4 py-3"><StatusBadge label={a.status} /></td><td className="px-4 py-3">{a.prioritas ? <StatusBadge label={a.prioritas} /> : "-"}</td><td className={`px-4 py-3 whitespace-nowrap ${a.deadline && a.deadline < new Date().toISOString().slice(0, 10) ? "font-bold text-danger-text" : ""}`}>{formatDate(a.deadline)}</td><td className="px-4 py-3 whitespace-nowrap">{formatDate(a.tglInterview)}</td><td className="max-w-52 truncate px-4 py-3 text-text-secondary">{a.nextAction ?? "-"}</td>
             <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}><div className="flex items-center gap-1"><button onClick={() => onEdit(a)} aria-label={`Edit lamaran ${a.perusahaan}`} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-3 focus-visible:outline-accent"><Pencil size={15} aria-hidden /></button><button onClick={() => onDelete(a)} aria-label={`Hapus lamaran ${a.perusahaan}`} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text focus-visible:outline-3 focus-visible:outline-danger"><Trash2 size={15} aria-hidden /></button></div></td>
           </tr>;
         })}</tbody>
@@ -291,7 +290,7 @@ function QuickActions({ app }: { app: Application }) {
   const addQuestion = useMutation({
     mutationFn: () =>
       api.post("/api/questions", {
-        pertanyaan: `Persiapan interview ${app.perusahaan} — posisi ${app.posisi}`,
+        pertanyaan: `Persiapan interview ${app.perusahaan}, posisi ${app.posisi}`,
         untukRole: app.posisi,
         status: "Belum Disiapkan",
         prioritas: "Tinggi",
@@ -358,8 +357,8 @@ function Drawer({ app, onClose, onEdit, onDelete }: { app: Application; onClose:
 
         <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 text-[15px]">
           {[ ["Tgl Apply", formatDate(app.tglApply)], ["Deadline", formatDate(app.deadline)], ["Interview", formatDate(app.tglInterview)],
-            ["Lokasi", app.lokasi ?? "—"], ["Tipe", app.tipeKerja ?? "—"], ["Mode", app.modeKerja ?? "—"],
-            ["Est. Gaji", app.estGajiTeks ?? (app.estGajiBawah ? `${app.estGajiBawah}–${app.estGajiAtas}` : "—")], ["Portal", app.portalId ?? "—"]].map(([k, v]) => (
+            ["Lokasi", app.lokasi ?? "-"], ["Tipe", app.tipeKerja ?? "-"], ["Mode", app.modeKerja ?? "-"],
+            ["Est. Gaji", app.estGajiTeks ?? (app.estGajiBawah ? `${app.estGajiBawah}–${app.estGajiAtas}` : "-")], ["Portal", app.portalId ?? "-"]].map(([k, v]) => (
             <div key={k as string}>
               <dt className="text-[13px] font-semibold text-text-secondary">{k}</dt>
               <dd className="text-text-primary">{v}</dd>
@@ -379,7 +378,7 @@ function Drawer({ app, onClose, onEdit, onDelete }: { app: Application; onClose:
         </ol>
 
         <h3 className="mt-4 text-lg font-bold">Catatan</h3>
-        <p className="mt-2 rounded-md bg-surface-sunken p-4 text-[15px] text-text-secondary shadow-clay-pressed">{app.catatan ?? "—"}</p>
+        <p className="mt-2 rounded-md bg-surface-sunken p-4 text-[15px] text-text-secondary shadow-clay-pressed">{app.catatan ?? "-"}</p>
       </div>
     </div>
   );
@@ -430,6 +429,6 @@ function ApplicationFormModal({ initial, statuses, priorities, portals, loading,
 }
 
 function DeleteApplicationConfirm({ app, loading, error, onClose, onConfirm }: { app: Application; loading: boolean; error: string | null; onClose: () => void; onConfirm: () => void }) {
-  return <div className="fixed inset-0 z-[60] flex items-center justify-center bg-text-primary/45 p-4" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-clay-lg"><h2 id="delete-title" className="text-xl font-extrabold">Hapus lamaran?</h2><p className="mt-3 text-sm text-text-secondary">Lamaran <strong>{app.perusahaan} — {app.posisi}</strong> akan dihapus dari tracker.</p>{error && <p role="alert" className="mt-3 text-sm text-danger-text">{error}</p>}<div className="mt-6 flex justify-end gap-3"><Button variant="ghost" onClick={onClose} disabled={loading}>Batal</Button><Button variant="danger" loading={loading} onClick={onConfirm}>Hapus</Button></div></div></div>;
+  return <div className="fixed inset-0 z-[60] flex items-center justify-center bg-text-primary/45 p-4" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-clay-lg"><h2 id="delete-title" className="text-xl font-extrabold">Hapus lamaran?</h2><p className="mt-3 text-sm text-text-secondary">Lamaran <strong>{app.perusahaan}, {app.posisi}</strong> akan dihapus dari tracker.</p>{error && <p role="alert" className="mt-3 text-sm text-danger-text">{error}</p>}<div className="mt-6 flex justify-end gap-3"><Button variant="ghost" onClick={onClose} disabled={loading}>Batal</Button><Button variant="danger" loading={loading} onClick={onConfirm}>Hapus</Button></div></div></div>;
 }
 

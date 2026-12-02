@@ -40,7 +40,7 @@ export function InterviewPage() {
   return (
     <div className="flex flex-col gap-gap">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-text-muted">Siapin STAR story sebelum interview — jangan improv kalau bisa.</p>
+        <p className="text-[13px] text-text-muted">Siapin STAR story sebelum interview, jangan improv kalau bisa.</p>
         <Button size="sm" onClick={() => navigate("/interview/latihan")}>
           <Play size={15} aria-hidden /> Mode Latihan
         </Button>
@@ -93,10 +93,10 @@ function QuestionRow({ q, expanded, onToggle }: { q: Question; expanded: boolean
           </button>
         </td>
         <td className="px-4 py-3 font-semibold">{q.pertanyaan}</td>
-        <td className="px-4 py-3">{q.kategori ? <StatusBadge label={q.kategori} warnaToken="accent" /> : "—"}</td>
-        <td className="px-4 py-3">{q.prioritas ? <StatusBadge label={q.prioritas} /> : "—"}</td>
-        <td className="px-4 py-3">{q.status ? <StatusBadge label={q.status} warnaToken={q.status === "Siap" ? "success" : q.status === "Perlu Latihan" ? "warning" : "neutral"} /> : "—"}</td>
-        <td className="px-4 py-3 text-text-secondary">{q.terakhirDilatih ? q.terakhirDilatih.slice(0, 10) : "—"}</td>
+        <td className="px-4 py-3">{q.kategori ? <StatusBadge label={q.kategori} warnaToken="accent" /> : "-"}</td>
+        <td className="px-4 py-3">{q.prioritas ? <StatusBadge label={q.prioritas} /> : "-"}</td>
+        <td className="px-4 py-3">{q.status ? <StatusBadge label={q.status} warnaToken={q.status === "Siap" ? "success" : q.status === "Perlu Latihan" ? "warning" : "neutral"} /> : "-"}</td>
+        <td className="px-4 py-3 text-text-secondary">{q.terakhirDilatih ? q.terakhirDilatih.slice(0, 10) : "-"}</td>
       </tr>
       {expanded && (
         <tr className="bg-surface-sunken/60" onClick={(e) => e.stopPropagation()}>
@@ -223,7 +223,7 @@ export function InterviewPracticePage() {
             <button
               key={d}
               onClick={() => { setDuration(d); setRemaining(d); }}
-              className={`rounded-pill px-3 py-1 text-xs font-semibold shadow-clay-sm ${duration === d ? "bg-accent text-white" : "bg-surface text-text-secondary"}`}
+              className={`rounded-pill px-3 py-1 text-xs font-semibold shadow-clay-sm ${duration === d ? "bg-accent text-text-primary" : "bg-surface text-text-secondary"}`}
             >
               {d}s
             </button>
@@ -235,7 +235,7 @@ export function InterviewPracticePage() {
             {([["S", q.starSituation], ["T", q.starTask], ["A", q.starAction], ["R", q.starResult]] as const).map(([k, v]) => (
               <div key={k} className="rounded-md bg-surface-sunken p-3 shadow-clay-pressed">
                 <dt className="text-xs font-extrabold text-accent-text">{k}</dt>
-                <dd className="text-[13px] text-text-secondary">{v ?? "—"}</dd>
+                <dd className="text-[13px] text-text-secondary">{v ?? "-"}</dd>
               </div>
             ))}
           </dl>
@@ -245,7 +245,7 @@ export function InterviewPracticePage() {
           <Button size="lg" variant="ghost" onClick={() => setShowPoints(!showPoints)}>
             {showPoints ? "Sembunyikan" : "Lihat poin jawaban"}
           </Button>
-          <Button size="lg" className="bg-success text-white" onClick={() => patch.mutate({ id: q.id, status: "Siap" })}>Siap</Button>
+          <Button size="lg" className="bg-success text-success-text" onClick={() => patch.mutate({ id: q.id, status: "Siap" })}>Siap</Button>
           <Button size="lg" className="bg-warning text-text-primary" onClick={() => patch.mutate({ id: q.id, status: "Perlu Latihan" })}>Perlu Latihan</Button>
         </div>
       </Card>

@@ -3,7 +3,7 @@ import {
   LayoutDashboard, BookOpen, Settings, Globe, Briefcase, FileText, Users,
   GraduationCap, MessagesSquare, TrendingUp, Scale, Search, Moon, Sun, Menu, LogOut, X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Avatar } from "@/components/ui/Avatar";
 import { useHotkeys } from "@/hooks/useHotkeys";
@@ -31,7 +31,7 @@ const NAV = [
 
 const TITLES: Record<string, { title: string; desc: string }> = {
   "/": { title: "Dashboard", desc: "Kelola semua lamaran, dokumen, dan kontak dari satu tempat." },
-  "/panduan": { title: "Panduan", desc: "Mulai dari sini — 6 langkah setup awal." },
+  "/panduan": { title: "Panduan", desc: "Mulai dari sini: 6 langkah setup awal." },
   "/setup": { title: "Setup", desc: "Profil, status kustom, dan data contoh." },
   "/portal": { title: "Portal Job", desc: "Daftar portal rekomendasi untuk hunting." },
   "/tracker": { title: "Job Tracker", desc: "Lacak semua lamaran dalam satu pipeline." },
@@ -55,7 +55,7 @@ function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-      className="flex h-11 w-11 items-center justify-center rounded-pill bg-surface text-text-secondary shadow-clay-sm hover:text-accent-text"
+      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-surface text-text-secondary shadow-clay-sm hover:text-accent-text focus-visible:outline-3 focus-visible:outline-accent"
     >
       {dark ? <Sun size={18} /> : <Moon size={18} />}
     </button>
@@ -65,6 +65,7 @@ function ThemeToggle() {
 /** Menu akun: klik avatar → dropdown dengan logout. */
 function AccountMenu() {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const logout = async () => {
@@ -72,9 +73,29 @@ function AccountMenu() {
     qc.clear();
     navigate("/login", { replace: true });
   };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onDown);
+    };
+  }, [open]);
+
   return (
-    <div className="relative">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu akun">
+    <div className="relative" ref={rootRef}>
+      <button
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Menu akun"
+        className="flex cursor-pointer rounded-pill focus-visible:outline-3 focus-visible:outline-accent focus-visible:outline-offset-2"
+      >
         <Avatar initials="Z" size={44} />
       </button>
       {open && (
@@ -116,7 +137,7 @@ export function Layout() {
           to={to}
           end={to === "/"}
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-all ${
+            `flex items-center gap-3 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-all focus-visible:outline-3 focus-visible:outline-accent focus-visible:-outline-offset-2 ${
               isActive
                 ? "bg-surface text-accent-text shadow-clay-sm"
                 : "text-text-secondary hover:bg-rail-strong hover:text-text-primary"
@@ -135,7 +156,7 @@ export function Layout() {
       {/* Sidebar desktop — deeper blue rail anchors the workspace. */}
       <aside className="hidden lg:flex w-sidebar shrink-0 flex-col gap-6 rounded-r-xl bg-rail p-6 shadow-clay-md sticky top-0 h-dvh">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent text-white shadow-clay-md font-extrabold">J</span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent text-accent-text shadow-clay-md font-extrabold">J</span>
           <span className="text-[17px] font-extrabold leading-tight">Job Application<br />Manager</span>
         </div>
         {navLinks}
@@ -178,7 +199,7 @@ export function Layout() {
           <div className="relative flex h-full w-72 flex-col gap-6 overflow-y-auto rounded-r-xl bg-rail p-6 shadow-clay-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent text-white shadow-clay-md font-extrabold">J</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent text-accent-text shadow-clay-md font-extrabold">J</span>
                 <span className="text-[17px] font-extrabold leading-tight">Job Application<br />Manager</span>
               </div>
               <button

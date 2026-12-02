@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 
 const STEPS = [
   { id: "profil", judul: "Isi profil & target", desc: "Buka Setup: nama, posisi tujuan, ekspektasi gaji, target tanggal.", href: "/setup" },
-  { id: "dokumen", judul: "Siapkan dokumen", desc: "CV, cover letter, portfolio, transkrip — tempel link Drive di halaman Dokumen.", href: "/dokumen" },
+  { id: "dokumen", judul: "Siapkan dokumen", desc: "CV, cover letter, portfolio, transkrip. Tempel link Drive di halaman Dokumen.", href: "/dokumen" },
   { id: "portal", judul: "Pilih portal favorit", desc: "21 portal tersedia di halaman Portal Job dengan catatan fokusnya.", href: "/portal" },
   { id: "tracker", judul: "Tambah lamaran pertama", desc: "Job Tracker: perusahaan, posisi, status, deadline.", href: "/tracker" },
   { id: "interview", judul: "Isi bank pertanyaan", desc: "STAR story: Situation, Task, Action, Result. Mode Latihan di tab Interview.", href: "/interview" },
@@ -70,7 +70,7 @@ export function PanduanPage() {
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-pill text-[14px] font-extrabold shadow-clay-sm ${
-                      done ? "bg-success text-white" : "bg-surface text-accent-text"
+                      done ? "bg-success text-success-text" : "bg-surface text-accent-text"
                     }`}
                   >
                     {done ? <Check size={16} aria-hidden /> : i + 1}
@@ -92,7 +92,7 @@ export function PanduanPage() {
       </Card>
 
       <p className="text-center text-[13px] text-text-muted">
-        Klik langkah untuk tandai selesai — klik lagi untuk batal.{" "}
+        Klik langkah untuk tandai selesai, klik lagi untuk batal.{" "}
         <Link to="/setup" className="font-semibold text-accent-text hover:underline">
           Mulai dari Setup
         </Link>

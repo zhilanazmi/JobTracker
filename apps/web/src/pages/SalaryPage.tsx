@@ -83,7 +83,7 @@ function SalaryChart({ items, expectation }: { items: Salary[]; expectation: num
 
 const columns: ColumnDef<Salary>[] = [
   { key: "role", label: "Role", className: "font-semibold" },
-  { key: "level", label: "Level", render: (s) => (s.level ? <StatusBadge label={s.level} warnaToken="info" /> : "—") },
+  { key: "level", label: "Level", render: (s) => (s.level ? <StatusBadge label={s.level} warnaToken="info" /> : "-") },
   { key: "industri", label: "Industri" },
   { key: "lokasi", label: "Lokasi" },
   { key: "gajiBawah", label: "Gaji Bawah", render: (s) => formatRupiah(s.gajiBawah) },

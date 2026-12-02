@@ -17,7 +17,7 @@ interface Upskill {
 
 const columns: ColumnDef<Upskill>[] = [
   { key: "skill", label: "Skill", className: "font-semibold" },
-  { key: "kategori", label: "Kategori", render: (u) => (u.kategori ? <StatusBadge label={u.kategori} warnaToken="accent" /> : "—") },
+  { key: "kategori", label: "Kategori", render: (u) => (u.kategori ? <StatusBadge label={u.kategori} warnaToken="accent" /> : "-") },
   { key: "platform", label: "Platform" },
   { key: "progress", label: "Progress", render: (u) => (
     <div className="flex items-center gap-2">
@@ -27,7 +27,7 @@ const columns: ColumnDef<Upskill>[] = [
       <span className="text-[13px] font-extrabold">{u.progress}%</span>
     </div>
   ) },
-  { key: "status", label: "Status", render: (u) => (u.status ? <StatusBadge label={u.status} warnaToken={u.status === "Selesai" ? "success" : u.status === "Sedang Belajar" ? "info" : "neutral"} /> : "—") },
+  { key: "status", label: "Status", render: (u) => (u.status ? <StatusBadge label={u.status} warnaToken={u.status === "Selesai" ? "success" : u.status === "Sedang Belajar" ? "info" : "neutral"} /> : "-") },
   { key: "targetSelesai", label: "Target", render: (u) => formatDate(u.targetSelesai) },
   { key: "linkSertifikat", label: "Sertifikat", render: (u) => <LinkCell url={u.linkSertifikat} label="Lihat" /> },
 ];
@@ -51,7 +51,7 @@ export function UpskillPage() {
       columns={columns}
       formFields={fields}
       emptyTitle="Belum ada skill yang dilatih"
-      emptyDesc="Upskill sambil jalan — tambah skill yang dibutuhkan target posisimu."
+      emptyDesc="Upskill sambil jalan: tambah skill yang dibutuhkan target posisimu."
       searchPlaceholder="Cari skill…"
     />
   );

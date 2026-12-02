@@ -85,7 +85,7 @@ export function OffersPage() {
 
       {totalWeights !== 100 && (
         <div className="rounded-md bg-danger-soft px-5 py-3 text-[15px] font-semibold text-danger-text shadow-clay-sm" role="alert">
-          Total bobot {totalWeights}% — harus 100% agar skor valid.
+          Total bobot {totalWeights}%, harus 100% agar skor valid.
         </div>
       )}
 
@@ -216,7 +216,7 @@ function OfferCard({ offer, score, isTop }: { offer: Offer; score: number; isTop
         ))}
       </dl>
       <div className="mt-auto flex items-center justify-between pt-4">
-        <span className="flex h-14 w-14 items-center justify-center rounded-pill bg-accent text-lg font-extrabold text-white shadow-clay-md">{score.toFixed(1)}</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-pill bg-accent text-lg font-extrabold text-text-primary shadow-clay-md">{score.toFixed(1)}</span>
         {offer.catatan && <StatusBadge label={offer.catatan.slice(0, 24)} warnaToken="neutral" />}
       </div>
     </Card>
