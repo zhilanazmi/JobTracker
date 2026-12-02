@@ -72,6 +72,7 @@ app.post("/api/auth/register", rateLimit(10, 60_000), handleRegister);
 app.post("/api/auth/login", rateLimit(10, 60_000), handleLogin);
 app.post("/api/auth/refresh", handleRefresh);
 app.post("/api/auth/logout", handleLogout);
+app.get("/api/health", (c) => c.json({ ok: true }));
 
 // Protected
 app.use("/api/*", requireAuth);
@@ -83,8 +84,6 @@ app.route("/api/export", exportRoutes);
 app.route("/api", extraRoutes); // sample-data, offers/from-application
 app.route("/api/profile", profileRoutes);
 registerResources(app);
-
-app.get("/api/health", (c) => c.json({ ok: true }));
 
 const port = Number(process.env.PORT ?? 3000);
 serve({ fetch: app.fetch, port }, (info) => {

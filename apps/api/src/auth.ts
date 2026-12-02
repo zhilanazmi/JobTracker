@@ -110,8 +110,8 @@ export async function handleRegister(c: Context): Promise<Response> {
     data: { email, passwordHash, profile: { create: { nama } } },
   });
 
-  // Seed otomatis (prompt §6): option_lists default, 21 portal, data contoh.
-  await seedUserData(user.id, true);
+  // Seed hanya konfigurasi status/prioritas; akun baru mulai tanpa lamaran contoh.
+  await seedUserData(user.id, false);
 
   await issueTokens(c, user.id);
   return c.json({ id: user.id.toString(), email: user.email }, 201);
