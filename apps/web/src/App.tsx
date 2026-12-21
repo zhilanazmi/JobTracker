@@ -7,6 +7,7 @@ import { Layout } from "@/components/Layout";
  * Recharts dan halaman berat lazy-load). Dashboard & Tracker = eager
  * (halaman paling sering dibuka).
  */
+const LandingPage = lazy(() => import("@/pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const TrackerPage = lazy(() => import("@/pages/TrackerPage").then((m) => ({ default: m.TrackerPage })));
 const SetupPage = lazy(() => import("@/pages/SetupPage").then((m) => ({ default: m.SetupPage })));
@@ -34,10 +35,11 @@ function RouteFallback() {
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Suspense fallback={<RouteFallback />}><LandingPage /></Suspense>} />
       <Route path="/login" element={<Suspense fallback={<RouteFallback />}><AuthPage mode="login" /></Suspense>} />
       <Route path="/register" element={<Suspense fallback={<RouteFallback />}><AuthPage mode="register" /></Suspense>} />
       <Route element={<Layout />}>
-        <Route path="/" element={<Suspense fallback={<RouteFallback />}><DashboardPage /></Suspense>} />
+        <Route path="/dashboard" element={<Suspense fallback={<RouteFallback />}><DashboardPage /></Suspense>} />
         <Route path="/panduan" element={<Suspense fallback={<RouteFallback />}><PanduanPage /></Suspense>} />
         <Route path="/setup" element={<Suspense fallback={<RouteFallback />}><SetupPage /></Suspense>} />
         <Route path="/portal" element={<Suspense fallback={<RouteFallback />}><PortalPage /></Suspense>} />
@@ -50,7 +52,7 @@ export default function App() {
         <Route path="/gaji" element={<Suspense fallback={<RouteFallback />}><SalaryPage /></Suspense>} />
         <Route path="/offer" element={<Suspense fallback={<RouteFallback />}><OffersPage /></Suspense>} />
         <Route path="/dev/components" element={<Suspense fallback={<RouteFallback />}><ComponentsPage /></Suspense>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
     </Routes>
   );

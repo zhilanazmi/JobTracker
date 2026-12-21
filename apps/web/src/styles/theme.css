@@ -332,6 +332,20 @@ table,
   background-clip: padding-box;
 }
 
+/* Landing page ("/"): lime underline marks the one phrase the headline
+   turns on; focus ring matches the app focus token in both modes. */
+.landing-highlight {
+  text-decoration: underline;
+  text-decoration-color: var(--color-lime);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.08em;
+}
+
+.landing a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 @media (prefers-contrast: high) {
   .soft-panel,
   .soft-card,

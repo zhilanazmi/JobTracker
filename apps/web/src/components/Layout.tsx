@@ -22,7 +22,7 @@ const NAV_SECTIONS = [
   {
     title: "Ringkasan",
     items: [
-      { to: "/", label: "Dashboard", icon: LayoutDashboard, chip: "bg-lime-soft" },
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, chip: "bg-lime-soft" },
       { to: "/panduan", label: "Panduan", icon: BookOpen, chip: "bg-teal-soft" },
     ],
   },
@@ -51,14 +51,14 @@ const NAV_SECTIONS = [
 ];
 
 const BOTTOM_NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/tracker", label: "Tracker", icon: Briefcase },
   { to: "/portal", label: "Portal", icon: Globe },
   { to: "/dokumen", label: "Dokumen", icon: FileText },
 ];
 
 const TITLES: Record<string, { title: string; desc: string }> = {
-  "/": { title: "Dashboard", desc: "Kelola semua lamaran, dokumen, dan kontak dari satu tempat." },
+  "/dashboard": { title: "Dashboard", desc: "Kelola semua lamaran, dokumen, dan kontak dari satu tempat." },
   "/panduan": { title: "Panduan", desc: "Mulai dari sini: 6 langkah setup awal." },
   "/setup": { title: "Setup", desc: "Profil, status kustom, dan data contoh." },
   "/portal": { title: "Portal Job", desc: "Daftar portal rekomendasi untuk hunting." },
@@ -166,7 +166,7 @@ function NavSections({ pillId }: { pillId: string }) {
               <NavLink
                 key={to}
                 to={to}
-                end={to === "/"}
+                end={to === "/dashboard"}
                 className={({ isActive }) =>
                   `relative flex min-h-11 items-center gap-3 rounded-[20px] px-3 py-2 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-focus focus-visible:-outline-offset-2 ${
                     isActive ? "text-text-primary" : "text-text-secondary hover:bg-surface hover:text-text-primary"
@@ -336,7 +336,7 @@ export function Layout() {
               <NavLink
                 key={to}
                 to={to}
-                end={to === "/"}
+                end={to === "/dashboard"}
                 className={({ isActive }) =>
                   `relative flex min-h-15 min-w-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.35rem] px-1 py-2 text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-focus ${
                     isActive ? "text-text-primary" : "text-text-muted"
