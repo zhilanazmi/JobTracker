@@ -29,7 +29,7 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
     },
     onSuccess: () => {
       qc.clear();
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     },
     onError: (e) => {
       setError(e instanceof ApiError ? e.message : "Terjadi kesalahan. Coba lagi.");

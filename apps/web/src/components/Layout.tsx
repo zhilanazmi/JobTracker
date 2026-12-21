@@ -26,11 +26,11 @@ const NAV = [
   { to: "/interview", label: "Interview", icon: MessagesSquare },
   { to: "/gaji", label: "Riset Gaji", icon: TrendingUp },
   { to: "/offer", label: "Offer", icon: Scale },
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
 ];
 
 const TITLES: Record<string, { title: string; desc: string }> = {
-  "/": { title: "Dashboard", desc: "Kelola semua lamaran, dokumen, dan kontak dari satu tempat." },
+  "/dashboard": { title: "Dashboard", desc: "Kelola semua lamaran, dokumen, dan kontak dari satu tempat." },
   "/panduan": { title: "Panduan", desc: "Mulai dari sini — 6 langkah setup awal." },
   "/setup": { title: "Setup", desc: "Profil, status kustom, dan data contoh." },
   "/portal": { title: "Portal Job", desc: "Daftar portal rekomendasi untuk hunting." },

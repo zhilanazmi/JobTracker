@@ -1,4 +1,6 @@
-/* Neobrutalist warm palette and app semantic tokens. */
+/* Hallmark · v2.0.0 · shape: editorial stage · theme: manual warm utility · signature: pipeline/status-tracking preview · audience: Indonesian job seekers · job: register */
+/* Critique: product proof replaces endorsement; sample data stays visibly illustrative. */
+/* Waive: none. */
 @import "tailwindcss";
 
 :root {
@@ -144,13 +146,116 @@
   --color-shadow-highlight: #ffffff;
 }
 
+html,
 body {
-  background: var(--color-canvas);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
-/* Bold outlines and compact corners across all routes. */
+html:has(.landing) body {
+  min-width: 320px;
+}
+
+.landing {
+  --landing-paper: var(--color-canvas);
+  --landing-ink: var(--color-text-primary);
+  --landing-line: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
+  --landing-shadow: 7px 7px 0 color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+}
+
+.landing a:focus-visible {
+  outline: 3px solid var(--color-text-primary);
+  outline-offset: 4px;
+}
+
+.landing a:active {
+  transform: translate(1px, 1px);
+}
+
+.landing-button {
+  transition-property: transform, box-shadow, background-color, color;
+  transition-duration: 150ms;
+}
+
+.landing-hero {
+  position: relative;
+}
+
+.landing-highlight {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+}
+
+.landing-highlight::after {
+  position: absolute;
+  z-index: -1;
+  right: -0.04em;
+  bottom: 0.02em;
+  left: -0.04em;
+  height: 0.38em;
+  content: "";
+  background: var(--color-accent);
+  transform: rotate(-1.5deg);
+}
+
+.landing-board {
+  border: 2px solid var(--color-text-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-rail);
+  box-shadow: 9px 9px 0 var(--color-text-primary);
+  transform: rotate(0.8deg);
+}
+
+.landing-board-top {
+  background: var(--color-surface);
+}
+
+.landing-stage {
+  min-width: 0;
+}
+
+.landing-feature {
+  box-shadow: 5px 5px 0 var(--color-text-primary);
+}
+
+.landing-proof-mark {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-text-primary) 22%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.landing-flow-step {
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .landing-feature {
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  .landing-feature:hover {
+    transform: translateY(-3px);
+    box-shadow: 7px 8px 0 var(--color-text-primary);
+  }
+}
+
+@media (max-width: 1023px) {
+  .landing-board {
+    transform: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .landing-highlight {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-button,
+  .landing-feature {
+    transition: none;
+  }
+}
 [class~="bg-surface"],
 [class~="bg-surface-sunken"],
 [class~="bg-rail"],
