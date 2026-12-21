@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, ExternalLink, Pencil, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Button, Card, Input, Select, Textarea, Field } from "@/components/ui";
+import { popVariants } from "@/lib/motion";
 import { api } from "@/lib/api";
 
 /**
@@ -72,7 +74,7 @@ export function CrudTable<T extends { id: string }>({
           onChange={(e) => setQ(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
-          className="!w-64"
+          className="!w-64 rounded-pill"
         />
         <div className="ml-auto">
           <Button size="sm" onClick={() => setCreating(true)}><Plus size={15} aria-hidden /> Tambah</Button>
@@ -81,7 +83,7 @@ export function CrudTable<T extends { id: string }>({
 
       {isLoading ? (
         <div className="flex flex-col gap-2">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-14 animate-pulse rounded-md bg-surface shadow-clay-sm" />)}
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-14 animate-pulse rounded-md bg-surface shadow-soft-sm" />)}
         </div>
       ) : items.length === 0 ? (
         <Card className="flex flex-col items-center gap-3 py-12 text-center">
@@ -90,7 +92,7 @@ export function CrudTable<T extends { id: string }>({
           <Button size="sm" onClick={() => setCreating(true)}><Plus size={15} aria-hidden /> Tambah Sekarang</Button>
         </Card>
       ) : (
-        <div className="overflow-x-auto rounded-lg bg-surface shadow-clay-md">
+        <div className="soft-card overflow-x-auto p-0">
           <table className="w-full border-collapse text-[15px]">
             <thead>
               <tr className="bg-surface-sunken text-left text-[13px] font-semibold text-text-secondary">
@@ -102,7 +104,7 @@ export function CrudTable<T extends { id: string }>({
             </thead>
             <tbody>
               {items.map((row) => (
-                <tr key={row.id} className="border-t border-surface-sunken hover:bg-accent-soft/20">
+                <tr key={row.id} className="border-t border-line hover:bg-lime-soft/30">
                   {columns.map((c) => (
                     <td key={c.key} className={`px-4 py-3 ${c.className ?? ""}`}>
                       {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? "-")}
@@ -110,13 +112,13 @@ export function CrudTable<T extends { id: string }>({
                   ))}
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
-                      <button onClick={() => setEditing(row)} aria-label="Edit" className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text">
+                      <button onClick={() => setEditing(row)} aria-label="Edit" className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-3 focus-visible:outline-focus">
                         <Pencil size={15} aria-hidden />
                       </button>
                       <button
                         onClick={() => setDeleting(row)}
                         aria-label="Hapus"
-                        className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text"
+                        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text focus-visible:outline-3 focus-visible:outline-danger"
                       >
                         <Trash2 size={15} aria-hidden />
                       </button>
@@ -129,24 +131,27 @@ export function CrudTable<T extends { id: string }>({
         </div>
       )}
 
-      {(creating || editing) && (
-        <CrudFormModal
-          resource={resource}
-          queryKey={queryKey}
-          fields={formFields}
-          initial={editing as unknown as Record<string, unknown> ?? initialForm}
-          onClose={() => { setCreating(false); setEditing(null); }}
-        />
-      )}
-
-      {deleting && (
-        <CrudDeleteConfirm
-          resource={resource}
-          queryKey={queryKey}
-          target={deleting}
-          onClose={() => setDeleting(null)}
-        />
-      )}
+      <AnimatePresence>
+        {(creating || editing) && (
+          <CrudFormModal
+            key="crud-form"
+            resource={resource}
+            queryKey={queryKey}
+            fields={formFields}
+            initial={editing as unknown as Record<string, unknown> ?? initialForm}
+            onClose={() => { setCreating(false); setEditing(null); }}
+          />
+        )}
+        {deleting && (
+          <CrudDeleteConfirm
+            key="crud-delete"
+            resource={resource}
+            queryKey={queryKey}
+            target={deleting}
+            onClose={() => setDeleting(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -183,12 +188,13 @@ function CrudDeleteConfirm<T extends { id: string }>({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="crud-delete-title">
-      <button className="absolute inset-0 bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
-      <Card className="relative w-full max-w-md">
+      <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 cursor-pointer bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
+      <motion.div variants={popVariants} initial="hidden" animate="show" exit="exit" className="relative w-full max-w-md">
+      <Card>
         <div className="flex items-start justify-between">
           <h2 id="crud-delete-title" className="text-xl font-extrabold">Hapus item?</h2>
-          <button onClick={onClose} aria-label="Tutup" className="rounded-pill p-1.5 text-text-muted transition-colors hover:bg-surface-sunken">
-            <X size={16} aria-hidden />
+          <button onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-focus">
+            <X size={18} aria-hidden />
           </button>
         </div>
         <p className="mt-3 text-[15px] text-text-secondary">
@@ -204,6 +210,7 @@ function CrudDeleteConfirm<T extends { id: string }>({
           <Button variant="danger" size="sm" loading={del.isPending} onClick={() => del.mutate(target.id)}>Ya, Hapus</Button>
         </div>
       </Card>
+      </motion.div>
     </div>
   );
 }
@@ -244,12 +251,13 @@ function CrudFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="crud-form-title">
-      <button className="absolute inset-0 bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
-      <Card className="relative max-h-modal w-full max-w-lg overflow-y-auto">
+      <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 cursor-pointer bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
+      <motion.div variants={popVariants} initial="hidden" animate="show" exit="exit" className="relative w-full max-w-lg">
+      <Card className="max-h-modal overflow-y-auto">
         <div className="flex items-start justify-between">
           <h2 id="crud-form-title" className="text-xl font-extrabold">{isEdit ? "Edit Data" : "Tambah Baru"}</h2>
-          <button onClick={onClose} aria-label="Tutup" className="rounded-pill p-1.5 text-text-muted transition-colors hover:bg-surface-sunken">
-            <X size={16} aria-hidden />
+          <button onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-focus">
+            <X size={18} aria-hidden />
           </button>
         </div>
         <div className="mt-4 flex flex-col gap-3">
@@ -283,6 +291,7 @@ function CrudFormModal({
           <Button size="sm" loading={save.isPending} onClick={() => save.mutate()}>Simpan</Button>
         </div>
       </Card>
+      </motion.div>
     </div>
   );
 }

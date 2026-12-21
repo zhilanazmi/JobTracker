@@ -1,7 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Card, CardTitle } from "@/components/ui";
+import { EASE_OUT, staggerContainer, staggerItem } from "@/lib/motion";
 import { api } from "@/lib/api";
 
 const STEPS = [
@@ -51,26 +53,26 @@ export function PanduanPage() {
         </p>
 
         <div className="mt-4">
-          <div className="h-4 w-full rounded-pill bg-surface-sunken shadow-clay-pressed" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress setup awal">
-            <div className="h-4 rounded-pill bg-accent shadow-clay-sm transition-all duration-300" style={{ width: `${pct}%` }} />
+          <div className="h-4 w-full rounded-pill bg-surface-sunken shadow-soft-inset" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress setup awal">
+            <motion.div className="h-4 rounded-pill bg-accent" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.4, ease: EASE_OUT }} />
           </div>
         </div>
 
-        <ol className="mt-5 flex flex-col gap-3">
+        <motion.ol variants={staggerContainer} initial="hidden" animate="show" className="mt-5 flex flex-col gap-3">
           {STEPS.map((s, i) => {
             const done = steps.includes(s.id);
             return (
-              <li key={s.id}>
+              <motion.li key={s.id} variants={staggerItem}>
                 <button
                   onClick={() => toggle(s.id)}
                   aria-pressed={done}
-                  className={`group flex w-full items-start gap-4 rounded-md p-4 text-left transition-colors focus-visible:outline-3 focus-visible:outline-accent focus-visible:outline-offset-2 ${
-                    done ? "bg-success-soft/40" : "bg-surface-sunken hover:bg-accent-soft/30"
+                  className={`group flex w-full cursor-pointer items-start gap-4 rounded-[20px] border border-line p-4 text-left transition-colors focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-2 ${
+                    done ? "bg-emerald-soft" : "bg-surface-sunken hover:bg-lime-soft/40"
                   }`}
                 >
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-pill text-[14px] font-extrabold shadow-clay-sm ${
-                      done ? "bg-success text-success-text" : "bg-surface text-accent-text"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-line text-[14px] font-extrabold shadow-soft-sm ${
+                      done ? "bg-success text-onbright" : "bg-surface text-accent-text"
                     }`}
                   >
                     {done ? <Check size={16} aria-hidden /> : i + 1}
@@ -85,10 +87,10 @@ export function PanduanPage() {
                     className="mt-1 shrink-0 text-text-muted opacity-0 transition-opacity group-hover:opacity-100"
                   />
                 </button>
-              </li>
+              </motion.li>
             );
           })}
-        </ol>
+        </motion.ol>
       </Card>
 
       <p className="text-center text-[13px] text-text-muted">

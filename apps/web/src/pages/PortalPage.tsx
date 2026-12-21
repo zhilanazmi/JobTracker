@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { Globe, Plus, ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Button, Input, Textarea, Field, Card, Chip, Select } from "@/components/ui";
+import { popVariants, SPRING_SOFT, staggerContainer, staggerItem } from "@/lib/motion";
 import { api } from "@/lib/api";
 
 /**
@@ -61,8 +63,8 @@ export function PortalPage() {
 
   return (
     <div className="flex flex-col gap-gap">
-      <div className="flex h-13 items-center justify-between gap-4 rounded-md bg-success-soft/50 px-5 shadow-clay-sm">
-        <Globe size={20} className="text-success shrink-0" aria-hidden />
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-emerald-soft px-6 py-3 shadow-soft-sm">
+        <Globe size={20} className="shrink-0 text-success-text" aria-hidden />
         <p className="flex-1 text-[15px] font-semibold text-success-text">
           Semua portal di bawah legit &amp; banyak dipakai di Indonesia
         </p>
@@ -74,27 +76,31 @@ export function PortalPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 rounded-pill bg-surface-sunken p-1" role="tablist" aria-label="Tampilan portal">
+        <div className="flex items-center gap-1 rounded-pill border border-line bg-surface-sunken p-1" role="tablist" aria-label="Tampilan portal">
           {([["cards", "Kartu"], ["table", "Tabel"]] as const).map(([v, label]) => (
             <button
               key={v}
               role="tab"
               aria-selected={view === v}
               onClick={() => setParam("view", v === "cards" ? "" : v)}
-              className={`h-9 rounded-pill px-4 text-[13px] font-semibold transition-shadow ${
-                view === v ? "bg-surface text-accent-text shadow-clay-sm" : "text-text-muted"
+              className={`relative h-11 cursor-pointer rounded-pill px-4 text-[13px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-focus ${
+                view === v ? "text-accent-text" : "text-text-muted hover:text-text-primary"
               }`}
             >
-              {label}
+              {view === v && (
+                <motion.span aria-hidden="true" layoutId="portal-view-pill" transition={SPRING_SOFT}
+                  className="absolute inset-0 rounded-pill border border-line bg-surface shadow-soft-sm" />
+              )}
+              <span className="relative">{label}</span>
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setParam("tipe", "")}>
+          <button className="flex min-h-11 cursor-pointer items-center" onClick={() => setParam("tipe", "")}>
             <Chip active={!tipe}>Semua</Chip>
           </button>
           {tipeList.map((t) => (
-            <button key={t} onClick={() => setParam("tipe", t === tipe ? "" : t)}>
+            <button key={t} className="flex min-h-11 cursor-pointer items-center" onClick={() => setParam("tipe", t === tipe ? "" : t)}>
               <Chip active={t === tipe}>{t}</Chip>
             </button>
           ))}
@@ -110,28 +116,32 @@ export function PortalPage() {
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-gap sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-44 animate-pulse rounded-lg bg-surface shadow-clay-md" />)}
+          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-44 animate-pulse rounded-lg bg-surface shadow-soft-md" />)}
         </div>
       ) : items.length === 0 ? (
         <EmptyPortal hasFilter={hasFilter} onReset={resetFilter} />
       ) : view === "table" ? (
         <PortalTable items={items} onEdit={setEditing} onDelete={setDeleting} />
       ) : (
-        <div className="grid grid-cols-1 gap-gap sm:grid-cols-2 xl:grid-cols-3">
+        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="grid grid-cols-1 gap-gap sm:grid-cols-2 xl:grid-cols-3">
           {items.map((p) => (
-            <PortalCard key={p.id} portal={p} onEdit={setEditing} onDelete={setDeleting} />
+            <motion.div key={p.id} variants={staggerItem} className="h-full">
+              <PortalCard portal={p} onEdit={setEditing} onDelete={setDeleting} />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
-      {(creating || editing) && (
-        <PortalForm
-          portal={editing}
-          onClose={() => { setCreating(false); setEditing(null); }}
-        />
-      )}
-
-      {deleting && <DeletePortalConfirm portal={deleting} onClose={() => setDeleting(null)} />}
+      <AnimatePresence>
+        {(creating || editing) && (
+          <PortalForm
+            key="portal-form"
+            portal={editing}
+            onClose={() => { setCreating(false); setEditing(null); }}
+          />
+        )}
+        {deleting && <DeletePortalConfirm key="portal-delete" portal={deleting} onClose={() => setDeleting(null)} />}
+      </AnimatePresence>
     </div>
   );
 }
@@ -155,17 +165,17 @@ function PortalCard({ portal, onEdit, onDelete }: { portal: Portal; onEdit: (p: 
   const initials = portal.namaPortal.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const domain = portal.link ? new URL(portal.link).hostname.replace("www.", "") : null;
   return (
-    <Card className="relative flex h-full flex-col">
+    <Card className="card-hover relative flex h-full flex-col">
       <div className="absolute right-4 top-4 flex gap-1">
-        <button onClick={() => onEdit(portal)} aria-label={`Edit ${portal.namaPortal}`} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text">
+        <button onClick={() => onEdit(portal)} aria-label={`Edit ${portal.namaPortal}`} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-3 focus-visible:outline-focus">
           <Pencil size={15} aria-hidden />
         </button>
-        <button onClick={() => onDelete(portal)} aria-label={`Hapus ${portal.namaPortal}`} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text">
+        <button onClick={() => onDelete(portal)} aria-label={`Hapus ${portal.namaPortal}`} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text focus-visible:outline-3 focus-visible:outline-danger">
           <Trash2 size={15} aria-hidden />
         </button>
       </div>
       <div className="flex items-center gap-3">
-        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-pill text-[15px] font-extrabold shadow-clay-sm ${INITIALS_COLORS[colorIdx]}`}>
+        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border border-line text-[15px] font-extrabold shadow-soft-sm ${INITIALS_COLORS[colorIdx]}`}>
           {initials}
         </span>
         <div className="min-w-0">
@@ -189,7 +199,7 @@ function PortalCard({ portal, onEdit, onDelete }: { portal: Portal; onEdit: (p: 
 
 function PortalTable({ items, onEdit, onDelete }: { items: Portal[]; onEdit: (p: Portal) => void; onDelete: (p: Portal) => void }) {
   return (
-    <div className="overflow-x-auto rounded-lg bg-surface shadow-clay-md">
+    <div className="soft-card overflow-x-auto p-0">
       <table className="w-full min-w-table-sm border-collapse text-[15px]">
         <thead>
           <tr className="bg-surface-sunken text-left text-[13px] font-semibold text-text-secondary">
@@ -204,7 +214,7 @@ function PortalTable({ items, onEdit, onDelete }: { items: Portal[]; onEdit: (p:
         </thead>
         <tbody>
           {items.map((p) => (
-            <tr key={p.id} className="border-t border-surface-sunken hover:bg-accent-soft/20">
+            <tr key={p.id} className="border-t border-line hover:bg-lime-soft/30">
               <td className="px-4 py-3 font-semibold">{p.namaPortal}</td>
               <td className="px-4 py-3 text-text-secondary">{p.fokus ?? "-"}</td>
               <td className="px-4 py-3">{p.tipe ? <Chip>{p.tipe}</Chip> : "-"}</td>
@@ -213,10 +223,10 @@ function PortalTable({ items, onEdit, onDelete }: { items: Portal[]; onEdit: (p:
               <td className="max-w-60 truncate px-4 py-3 text-text-muted">{p.catatan ?? "-"}</td>
               <td className="px-4 py-3">
                 <div className="flex gap-1">
-                  <button onClick={() => onEdit(p)} aria-label={`Edit ${p.namaPortal}`} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text">
+                  <button onClick={() => onEdit(p)} aria-label={`Edit ${p.namaPortal}`} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-3 focus-visible:outline-focus">
                     <Pencil size={15} aria-hidden />
                   </button>
-                  <button onClick={() => onDelete(p)} aria-label={`Hapus ${p.namaPortal}`} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text">
+                  <button onClick={() => onDelete(p)} aria-label={`Hapus ${p.namaPortal}`} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text focus-visible:outline-3 focus-visible:outline-danger">
                     <Trash2 size={15} aria-hidden />
                   </button>
                 </div>
@@ -249,9 +259,10 @@ function PortalForm({ portal, onClose }: { portal: Portal | null; onClose: () =>
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="portal-form-title">
-      <button className="absolute inset-0 bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
-      <Card className="relative max-h-modal w-full max-w-lg overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="portal-form-title">
+      <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 cursor-pointer bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
+      <motion.div variants={popVariants} initial="hidden" animate="show" exit="exit" className="relative w-full max-w-lg">
+      <Card className="max-h-modal overflow-y-auto">
         <h2 id="portal-form-title" className="text-xl font-extrabold">{portal ? "Edit Portal" : "Tambah Portal"}</h2>
         <div className="mt-4 flex flex-col gap-3">
           <Field label="Nama Portal"><Input value={form.namaPortal} onChange={(e) => setForm({ ...form, namaPortal: e.target.value })} /></Field>
@@ -266,6 +277,7 @@ function PortalForm({ portal, onClose }: { portal: Portal | null; onClose: () =>
           <Button size="sm" loading={save.isPending} disabled={!form.namaPortal.trim()} onClick={() => save.mutate()}>Simpan</Button>
         </div>
       </Card>
+      </motion.div>
     </div>
   );
 }
@@ -281,9 +293,10 @@ function DeletePortalConfirm({ portal, onClose }: { portal: Portal; onClose: () 
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="portal-delete-title">
-      <button className="absolute inset-0 bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
-      <Card className="relative w-full max-w-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="portal-delete-title">
+      <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 cursor-pointer bg-text-primary/45" onClick={onClose} aria-label="Tutup" />
+      <motion.div variants={popVariants} initial="hidden" animate="show" exit="exit" className="relative w-full max-w-md">
+      <Card>
         <h2 id="portal-delete-title" className="text-xl font-extrabold">Hapus Portal</h2>
         <p className="mt-3 text-[15px] text-text-secondary">
           Yakin ingin menghapus <span className="font-semibold text-text-primary">{portal.namaPortal}</span>?
@@ -301,6 +314,7 @@ function DeletePortalConfirm({ portal, onClose }: { portal: Portal; onClose: () 
           <Button variant="danger" size="sm" loading={del.isPending} onClick={() => del.mutate()}>Hapus</Button>
         </div>
       </Card>
+      </motion.div>
     </div>
   );
 }

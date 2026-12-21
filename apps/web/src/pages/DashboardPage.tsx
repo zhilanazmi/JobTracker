@@ -3,7 +3,9 @@ import {
   Briefcase, Send, CalendarClock, Trophy, Activity, Percent,
   ChevronRight, Flame, BarChart3, Settings,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { MetricCard, Button } from "@/components/ui";
+import { staggerContainer } from "@/lib/motion";
 import { useDashboard } from "@/hooks/useDashboard";
 import type { LucideIcon } from "lucide-react";
 
@@ -20,14 +22,14 @@ export function DashboardPage() {
   const { data, isLoading, isError } = useDashboard();
 
   if (isLoading) return <Skeleton />;
-  if (isError || !data) return <div className="rounded-lg bg-surface p-card shadow-clay-md text-danger-text">Gagal memuat dashboard. Coba muat ulang.</div>;
+  if (isError || !data) return <div className="rounded-lg bg-surface p-card shadow-soft-md text-danger-text">Gagal memuat dashboard. Coba muat ulang.</div>;
 
   const m = data.metrics;
 
   return (
     <div className="flex flex-col gap-gap">
       {data.profileIncomplete && (
-        <div className="flex min-h-16 flex-wrap items-center gap-4 rounded-md bg-accent-secondary/30 px-6 py-3 shadow-clay-sm">
+        <div className="flex min-h-16 flex-wrap items-center gap-4 rounded-lg border border-line bg-emerald-soft px-6 py-3 shadow-soft-sm">
           <Settings size={24} className="text-accent-text shrink-0" aria-hidden />
           <p className="min-w-0 flex-1 text-[15px] font-semibold">Isi profil di Setup dulu biar target &amp; metrik akurat</p>
           <Link to="/setup" className="shrink-0">
@@ -36,21 +38,21 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* 6 metrik, grid 3×2 desktop / 2 kolom mobile */}
-      <div className="grid grid-cols-2 gap-gap xl:grid-cols-3">
+      {/* 6 metrik, grid 3×2 desktop / 2 kolom mobile, masuk berurutan */}
+      <motion.div variants={staggerContainer} initial="hidden" animate="show" className="grid grid-cols-2 gap-gap xl:grid-cols-3">
         <MetricCard label="Total Entri" value={String(m.totalEntri)} icon={Briefcase} iconColor="accent" />
         <MetricCard label="Sudah Apply" value={String(m.sudahApply)} icon={Send} iconColor="info" />
         <MetricCard label="Interview/Tes" value={String(m.interviewTes)} icon={CalendarClock} iconColor="warning" />
         <MetricCard label="Offer/Diterima" value={String(m.offerDiterima)} icon={Trophy} iconColor="success" />
         <MetricCard label="Aktif Pipeline" value={String(m.aktifPipeline)} icon={Activity} iconColor="accent" />
         <MetricCard label="Response Rate" value={m.responseRate == null ? "-" : `${m.responseRate}%`} icon={Percent} iconColor="info" />
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 gap-gap xl:grid-cols-[736fr_360fr]">
         {/* Yang Harus Dikerjain */}
-        <section className="rounded-lg bg-surface p-card shadow-clay-md" aria-labelledby="todo-title">
+        <section className="rounded-lg bg-surface p-card shadow-soft-md" aria-labelledby="todo-title">
           <h2 id="todo-title" className="flex items-center gap-2 text-[22px] font-bold">
-            <Flame size={22} className="text-accent-text-secondary" aria-hidden /> Yang Harus Dikerjain
+            <Flame size={22} className="text-danger-text" aria-hidden /> Yang Harus Dikerjain
           </h2>
           <ul className="mt-4 divide-y divide-surface-sunken">
             {data.todo.map((item) => {
@@ -90,7 +92,7 @@ export function DashboardPage() {
         </section>
 
         {/* Funnel */}
-        <section className="rounded-lg bg-surface p-card shadow-clay-md" aria-labelledby="funnel-title">
+        <section className="rounded-lg bg-surface p-card shadow-soft-md" aria-labelledby="funnel-title">
           <h2 id="funnel-title" className="flex items-center gap-2 text-[22px] font-bold">
             <BarChart3 size={22} className="text-accent-text" aria-hidden /> Funnel Lamaran
           </h2>
@@ -103,7 +105,7 @@ export function DashboardPage() {
                   <div className="flex items-center gap-2">
                     <span className="w-26 shrink-0 text-[13px] font-semibold">{f.stage}</span>
                     <div className="h-7 flex-1 rounded-pill bg-surface-sunken">
-                      <div className="flex h-7 items-center justify-end rounded-pill bg-accent pr-2 text-[13px] font-extrabold text-text-primary" style={{ width: `${width}%` }}>
+                      <div className="flex h-7 items-center justify-end rounded-pill bg-accent pr-2 text-[13px] font-extrabold text-onbright" style={{ width: `${width}%` }}>
                         {f.count}
                       </div>
                     </div>
@@ -124,10 +126,10 @@ export function DashboardPage() {
 function Skeleton() {
   return (
     <div className="flex flex-col gap-gap animate-pulse">
-      <div className="h-16 rounded-md bg-surface-sunken" />
+      <div className="h-16 rounded-lg bg-surface-sunken" />
       <div className="grid grid-cols-2 gap-gap xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-32 rounded-lg bg-surface shadow-clay-md" />
+          <div key={i} className="h-32 rounded-lg bg-surface shadow-soft-md" />
         ))}
       </div>
     </div>

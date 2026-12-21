@@ -5,28 +5,56 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { Avatar } from "@/components/ui/Avatar";
 import { useHotkeys } from "@/hooks/useHotkeys";
+import { pageVariants, popVariants, pressable, SPRING_SOFT } from "@/lib/motion";
 
 /**
- * Shell global dari spesifikasi MD: sidebar kiri 260 bg-surface radius kanan
- * xl (44), clay-md; area konten padding page (32); topbar 72 dengan judul
- * halaman + search pill 280×44 + toggle tema 44 + avatar 44.
- * Mobile: sidebar → bottom-nav 72.
+ * Shell global mengikuti FinFlow: sidebar soft panel dengan active pill
+ * yang meluncur antar menu (shared layout), topbar judul + search pill +
+ * toggle tema + avatar, dan bottom nav floating di mobile. Semua 11
+ * halaman tetap terjangkau: 4 tujuan utama di bottom nav, sisanya lewat
+ * drawer menu.
  */
 
-const NAV = [
-  { to: "/panduan", label: "Panduan", icon: BookOpen },
-  { to: "/setup", label: "Setup", icon: Settings },
-  { to: "/portal", label: "Portal Job", icon: Globe },
-  { to: "/tracker", label: "Job Tracker", icon: Briefcase },
-  { to: "/dokumen", label: "Dokumen", icon: FileText },
-  { to: "/kontak", label: "Kontak", icon: Users },
-  { to: "/upskill", label: "Upskill", icon: GraduationCap },
-  { to: "/interview", label: "Interview", icon: MessagesSquare },
-  { to: "/gaji", label: "Riset Gaji", icon: TrendingUp },
-  { to: "/offer", label: "Offer", icon: Scale },
+const NAV_SECTIONS = [
+  {
+    title: "Ringkasan",
+    items: [
+      { to: "/", label: "Dashboard", icon: LayoutDashboard, chip: "bg-lime-soft" },
+      { to: "/panduan", label: "Panduan", icon: BookOpen, chip: "bg-teal-soft" },
+    ],
+  },
+  {
+    title: "Lamaran",
+    items: [
+      { to: "/portal", label: "Portal Job", icon: Globe, chip: "bg-emerald-soft" },
+      { to: "/tracker", label: "Job Tracker", icon: Briefcase, chip: "bg-lime-soft" },
+      { to: "/dokumen", label: "Dokumen", icon: FileText, chip: "bg-teal-soft" },
+      { to: "/kontak", label: "Kontak", icon: Users, chip: "bg-coral-soft" },
+    ],
+  },
+  {
+    title: "Pengembangan",
+    items: [
+      { to: "/upskill", label: "Upskill", icon: GraduationCap, chip: "bg-emerald-soft" },
+      { to: "/interview", label: "Interview", icon: MessagesSquare, chip: "bg-lime-soft" },
+      { to: "/gaji", label: "Riset Gaji", icon: TrendingUp, chip: "bg-teal-soft" },
+      { to: "/offer", label: "Offer", icon: Scale, chip: "bg-coral-soft" },
+    ],
+  },
+  {
+    title: "Pengaturan",
+    items: [{ to: "/setup", label: "Setup", icon: Settings, chip: "bg-surface-sunken" }],
+  },
+];
+
+const BOTTOM_NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/tracker", label: "Tracker", icon: Briefcase },
+  { to: "/portal", label: "Portal", icon: Globe },
+  { to: "/dokumen", label: "Dokumen", icon: FileText },
 ];
 
 const TITLES: Record<string, { title: string; desc: string }> = {
@@ -39,6 +67,7 @@ const TITLES: Record<string, { title: string; desc: string }> = {
   "/kontak": { title: "Kontak & Networking", desc: "Networking jangan didiemin." },
   "/upskill": { title: "Upskill", desc: "Skill yang lagi dan harus dipelajari." },
   "/interview": { title: "Bank Persiapan Interview", desc: "STAR story siap tempur." },
+  "/interview/latihan": { title: "Mode Latihan Interview", desc: "Latihan jawab dengan timer." },
   "/gaji": { title: "Riset & Benchmark Gaji", desc: "Pahami nilai pasarmu." },
   "/offer": { title: "Perbandingan Offer", desc: "Keputusan berdasarkan angka, bukan perasaan." },
 };
@@ -52,17 +81,19 @@ function ThemeToggle() {
     setDark(next);
   };
   return (
-    <button
+    <motion.button
       onClick={toggle}
+      whileTap={pressable.whileTap}
+      transition={pressable.transition}
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-surface text-text-secondary shadow-clay-sm hover:text-accent-text focus-visible:outline-3 focus-visible:outline-accent"
+      className="soft-button flex h-11 w-11 cursor-pointer items-center justify-center bg-surface text-text-secondary hover:text-accent-text focus-visible:outline-3 focus-visible:outline-focus"
     >
-      {dark ? <Sun size={18} /> : <Moon size={18} />}
-    </button>
+      {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+    </motion.button>
   );
 }
 
-/** Menu akun: klik avatar → dropdown dengan logout. */
+/** Menu akun: klik avatar, dropdown dengan logout. */
 function AccountMenu() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -89,26 +120,99 @@ function AccountMenu() {
 
   return (
     <div className="relative" ref={rootRef}>
-      <button
+      <motion.button
         onClick={() => setOpen(!open)}
+        whileTap={pressable.whileTap}
+        transition={pressable.transition}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Menu akun"
-        className="flex cursor-pointer rounded-pill focus-visible:outline-3 focus-visible:outline-accent focus-visible:outline-offset-2"
+        className="flex cursor-pointer rounded-pill focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-2"
       >
         <Avatar initials="Z" size={44} />
-      </button>
-      {open && (
-        <div className="absolute right-0 top-13 z-50 w-44 rounded-md bg-surface p-1.5 shadow-clay-lg" role="menu">
-          <button
-            onClick={logout}
-            role="menuitem"
-            className="flex h-10 w-full items-center gap-2 rounded-pill px-4 text-[14px] font-semibold text-danger-text hover:bg-danger-soft"
+      </motion.button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            variants={popVariants}
+            initial="hidden"
+            animate="show"
+            exit="exit"
+            className="soft-card absolute right-0 top-13 z-50 w-44 origin-top-right rounded-[20px] p-1.5"
+            role="menu"
           >
-            <LogOut size={15} aria-hidden /> Keluar
-          </button>
-        </div>
-      )}
+            <button
+              onClick={logout}
+              role="menuitem"
+              className="flex h-11 w-full cursor-pointer items-center gap-2 rounded-pill px-4 text-[14px] font-semibold text-danger-text hover:bg-danger-soft"
+            >
+              <LogOut size={15} aria-hidden /> Keluar
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function NavSections({ pillId }: { pillId: string }) {
+  return (
+    <nav className="flex flex-col gap-5" aria-label="Navigasi utama">
+      {NAV_SECTIONS.map((section) => (
+        <section key={section.title}>
+          <p className="mb-2 px-2 text-xs font-bold text-text-muted">{section.title}</p>
+          <div className="flex flex-col gap-1.5">
+            {section.items.map(({ to, label, icon: Icon, chip }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  `relative flex min-h-11 items-center gap-3 rounded-[20px] px-3 py-2 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-focus focus-visible:-outline-offset-2 ${
+                    isActive ? "text-text-primary" : "text-text-secondary hover:bg-surface hover:text-text-primary"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {/* Shared active background glides between menu items. */}
+                    {isActive && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId={pillId}
+                        transition={SPRING_SOFT}
+                        className="absolute inset-0 rounded-[20px] bg-lime-soft shadow-soft-sm"
+                      />
+                    )}
+                    <span
+                      className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border border-line ${
+                        isActive ? "bg-lime text-onbright" : `${chip} text-text-primary`
+                      }`}
+                    >
+                      <Icon size={19} aria-hidden />
+                    </span>
+                    <span className="relative">{label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </section>
+      ))}
+    </nav>
+  );
+}
+
+function BrandMark() {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="soft-card flex h-12 w-12 shrink-0 items-center justify-center rounded-[20px] bg-lime text-lg font-extrabold text-onbright">
+        J
+      </span>
+      <span>
+        <span className="block text-[17px] font-extrabold leading-tight">Job Application Manager</span>
+        <span className="block text-xs font-semibold text-text-muted">Lacak lamaranmu</span>
+      </span>
     </div>
   );
 }
@@ -129,45 +233,20 @@ export function Layout() {
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
 
-  const navLinks = (
-    <nav className="flex flex-col gap-1" aria-label="Navigasi utama">
-      {NAV.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === "/"}
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-all focus-visible:outline-3 focus-visible:outline-accent focus-visible:-outline-offset-2 ${
-              isActive
-                ? "bg-surface text-accent-text shadow-clay-sm"
-                : "text-text-secondary hover:bg-rail-strong hover:text-text-primary"
-            }`
-          }
-        >
-          <Icon size={20} aria-hidden />
-          {label}
-        </NavLink>
-      ))}
-    </nav>
-  );
-
   return (
-    <div className="min-h-dvh flex bg-canvas">
-      {/* Sidebar desktop — deeper blue rail anchors the workspace. */}
-      <aside className="hidden lg:flex w-sidebar shrink-0 flex-col gap-6 rounded-r-xl bg-rail p-6 shadow-clay-md sticky top-0 h-dvh">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent text-accent-text shadow-clay-md font-extrabold">J</span>
-          <span className="text-[17px] font-extrabold leading-tight">Job Application<br />Manager</span>
-        </div>
-        {navLinks}
+    <div className="flex min-h-dvh">
+      {/* Sidebar desktop: soft panel melayang di atas canvas, seperti FinFlow. */}
+      <aside className="soft-panel sticky top-4 m-4 mr-0 hidden h-[calc(100dvh-2rem)] w-sidebar shrink-0 flex-col gap-6 overflow-y-auto bg-rail p-5 lg:flex">
+        <BrandMark />
+        <NavSections pillId="sidebar-active-pill" />
       </aside>
 
       {/* Main */}
-      <div className="flex-1 min-w-0 flex flex-col p-page max-lg:p-4 pb-24 lg:pb-8">
+      <div className="flex min-w-0 flex-1 flex-col p-page pb-32 max-lg:p-4 max-lg:pb-32 lg:pb-8">
         {/* Topbar */}
-        <header className="flex h-18 items-end justify-between gap-4 pb-2">
-          <div>
-            <h1 className="text-[30px] leading-tight font-extrabold text-text-primary">{meta.title}</h1>
+        <header className="flex min-h-18 items-end justify-between gap-4 pb-4">
+          <div className="min-w-0">
+            <h1 className="text-[30px] font-extrabold leading-tight text-text-primary">{meta.title}</h1>
             <p className="text-[13px] text-text-secondary">{meta.desc}</p>
           </div>
           <div className="flex items-center gap-3 max-md:hidden">
@@ -176,73 +255,121 @@ export function Layout() {
               <input
                 placeholder="Cari…  (tekan /)"
                 id="global-search"
-                className="h-11 w-70 rounded-pill bg-surface-sunken pl-10 pr-4 text-[15px] shadow-clay-pressed focus:outline-3 focus:outline-accent"
+                aria-label="Pencarian global"
+                className="soft-input h-11 w-70 rounded-pill bg-surface pl-10 pr-4 text-[15px] placeholder:text-text-muted"
               />
             </div>
             <ThemeToggle />
             <AccountMenu />
           </div>
-          <button className="lg:hidden" onClick={() => setNavOpen(!navOpen)} aria-label="Buka menu">
-            <Menu size={24} />
-          </button>
+          <motion.button
+            className="soft-button flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center bg-surface lg:hidden"
+            onClick={() => setNavOpen(true)}
+            whileTap={pressable.whileTap}
+            transition={pressable.transition}
+            aria-label="Buka menu"
+          >
+            <Menu size={22} aria-hidden />
+          </motion.button>
         </header>
 
-        <main className="flex-1 min-w-0">
-          <Outlet />
-        </main>
+        <AnimatePresence mode="wait">
+          <motion.main
+            key={pathname}
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="min-w-0 flex-1"
+          >
+            <Outlet />
+          </motion.main>
+        </AnimatePresence>
       </div>
 
-      {/* Drawer nav mobile — hamburger sebelumnya tanpa panel (bug) */}
-      {navOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
-          <button className="absolute inset-0 bg-text-primary/45" onClick={() => setNavOpen(false)} aria-label="Tutup menu" />
-          <div className="relative flex h-full w-72 flex-col gap-6 overflow-y-auto rounded-r-xl bg-rail p-6 shadow-clay-lg">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-accent text-accent-text shadow-clay-md font-extrabold">J</span>
-                <span className="text-[17px] font-extrabold leading-tight">Job Application<br />Manager</span>
+      {/* Drawer nav mobile: panel meluncur dari kiri dengan spring. */}
+      <AnimatePresence>
+        {navOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 cursor-pointer bg-text-primary/45"
+              onClick={() => setNavOpen(false)}
+              aria-label="Tutup menu"
+            />
+            <motion.div
+              initial={{ x: -320 }}
+              animate={{ x: 0, transition: SPRING_SOFT }}
+              exit={{ x: -320, transition: { duration: 0.18 } }}
+              className="soft-panel relative m-3 flex h-[calc(100dvh-1.5rem)] w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto bg-rail p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <BrandMark />
+                <button
+                  onClick={() => setNavOpen(false)}
+                  aria-label="Tutup menu"
+                  className="soft-button flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center bg-surface transition-colors hover:bg-rail-strong focus-visible:outline-3 focus-visible:outline-focus"
+                >
+                  <X size={18} aria-hidden />
+                </button>
               </div>
-              <button
-                onClick={() => setNavOpen(false)}
-                aria-label="Tutup menu"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-surface shadow-clay-sm transition-colors hover:bg-rail-strong focus-visible:outline-3 focus-visible:outline-accent"
-              >
-                <X size={18} aria-hidden />
-              </button>
-            </div>
-            {navLinks}
-            <div className="mt-auto flex items-center justify-between">
-              <ThemeToggle />
-              <AccountMenu />
-            </div>
+              <NavSections pillId="drawer-active-pill" />
+              <div className="mt-auto flex items-center justify-between">
+                <ThemeToggle />
+                <AccountMenu />
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
-      {/* Bottom nav mobile */}
+      {/* Bottom nav mobile: floating pill bar, detached from screen edges. */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 flex h-18 items-center justify-around rounded-t-xl bg-surface px-2 shadow-clay-lg"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] lg:hidden"
         aria-label="Navigasi utama mobile"
       >
-        {NAV.filter(({ to }) => ["/", "/tracker", "/portal", "/dokumen", "/kontak"].includes(to)).map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === "/"}
-            className={({ isActive }) =>
-              `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
-                isActive ? "bg-rail text-accent-text" : "text-text-muted"
-              }`
-            }
-          >
-            <Icon size={22} aria-hidden />
-            {label}
-          </NavLink>
-        ))}
-        <NavLink to="/panduan" className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${isActive ? "bg-rail text-accent-text" : "text-text-muted"}`}>
-          <Menu size={22} aria-hidden />
-          Lainnya
-        </NavLink>
+        <div className="floating-nav pointer-events-auto mx-auto max-w-md rounded-[2rem]">
+          <div className="flex items-stretch justify-between px-2 py-2">
+            {BOTTOM_NAV.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  `relative flex min-h-15 min-w-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.35rem] px-1 py-2 text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-focus ${
+                    isActive ? "text-text-primary" : "text-text-muted"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {/* One shared pill slides to the active tab. */}
+                    {isActive && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId="bottom-nav-active-pill"
+                        transition={SPRING_SOFT}
+                        className="absolute inset-1 rounded-[1.35rem] bg-lime-soft shadow-soft-sm"
+                      />
+                    )}
+                    <Icon size={21} aria-hidden className="relative" />
+                    <span className="relative">{label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+            <button
+              onClick={() => setNavOpen(true)}
+              className="relative flex min-h-15 min-w-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[1.35rem] px-1 py-2 text-xs font-bold text-text-muted transition-colors focus-visible:outline-3 focus-visible:outline-focus"
+              aria-label="Buka menu semua halaman"
+            >
+              <Menu size={21} aria-hidden />
+              Lainnya
+            </button>
+          </div>
+        </div>
       </nav>
     </div>
   );

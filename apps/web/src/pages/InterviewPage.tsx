@@ -46,7 +46,7 @@ export function InterviewPage() {
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg bg-surface shadow-clay-md">
+      <div className="soft-card overflow-x-auto p-0">
         <table className="w-full min-w-table-md border-collapse text-[15px]">
           <thead>
             <tr className="bg-surface-sunken text-left text-[13px] font-semibold text-text-secondary">
@@ -80,14 +80,14 @@ function QuestionRow({ q, expanded, onToggle }: { q: Question; expanded: boolean
     <>
       <tr
         onClick={onToggle}
-        className={`cursor-pointer border-t border-surface-sunken transition-colors ${expanded ? "bg-accent-soft/20" : "hover:bg-accent-soft/10"}`}
+        className={`cursor-pointer border-t border-line transition-colors ${expanded ? "bg-lime-soft/30" : "hover:bg-lime-soft/20"}`}
       >
         <td className="px-4 py-3">
           <button
             onClick={(e) => { e.stopPropagation(); onToggle(); }}
             aria-expanded={expanded}
             aria-label={`Expand ${q.pertanyaan.slice(0, 30)}`}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill transition-colors hover:bg-accent-soft"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill transition-colors hover:bg-accent-soft"
           >
             <ChevronDown size={16} className={`text-text-muted transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden />
           </button>
@@ -113,7 +113,7 @@ function QuestionRow({ q, expanded, onToggle }: { q: Question; expanded: boolean
               ))}
             </div>
             {q.contohKonkret && (
-              <p className="mt-3 rounded-md bg-surface p-3 text-[13px] text-text-secondary shadow-clay-pressed">
+              <p className="mt-3 rounded-md bg-surface p-3 text-[13px] text-text-secondary shadow-soft-inset">
                 <strong className="font-semibold">Contoh konkret:</strong> {q.contohKonkret}
               </p>
             )}
@@ -200,7 +200,7 @@ export function InterviewPracticePage() {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-canvas p-6">
+    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 p-6" style={{ background: "var(--bg-gradient)" }}>
       <p className="text-[13px] text-text-muted">Pertanyaan {Math.min(idx + 1, order.length)} dari {order.length} · Spasi = lihat poin · 1 = Siap · 2 = Perlu Latihan</p>
 
       <Card className="w-full max-w-3xl p-10 text-center">
@@ -208,7 +208,7 @@ export function InterviewPracticePage() {
         <h1 className="mx-auto mt-4 max-w-2xl text-[30px] font-extrabold leading-tight">{q.pertanyaan}</h1>
 
         <div
-          className={`mx-auto mt-6 flex h-30 w-30 items-center justify-center rounded-pill shadow-clay-pressed transition-colors ${
+          className={`mx-auto mt-6 flex h-30 w-30 items-center justify-center rounded-pill shadow-soft-inset transition-colors ${
             remaining <= 10 ? "bg-danger-soft" : "bg-surface-sunken"
           }`}
           role="timer"
@@ -223,7 +223,7 @@ export function InterviewPracticePage() {
             <button
               key={d}
               onClick={() => { setDuration(d); setRemaining(d); }}
-              className={`rounded-pill px-3 py-1 text-xs font-semibold shadow-clay-sm ${duration === d ? "bg-accent text-text-primary" : "bg-surface text-text-secondary"}`}
+              className={`min-h-11 cursor-pointer rounded-pill border border-line px-4 text-xs font-bold shadow-soft-sm ${duration === d ? "bg-accent text-onbright" : "bg-surface text-text-secondary"}`}
             >
               {d}s
             </button>
@@ -233,7 +233,7 @@ export function InterviewPracticePage() {
         {showPoints && (
           <dl className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-3 text-left sm:grid-cols-2">
             {([["S", q.starSituation], ["T", q.starTask], ["A", q.starAction], ["R", q.starResult]] as const).map(([k, v]) => (
-              <div key={k} className="rounded-md bg-surface-sunken p-3 shadow-clay-pressed">
+              <div key={k} className="rounded-[20px] border border-line bg-surface-sunken p-4">
                 <dt className="text-xs font-extrabold text-accent-text">{k}</dt>
                 <dd className="text-[13px] text-text-secondary">{v ?? "-"}</dd>
               </div>
@@ -245,8 +245,8 @@ export function InterviewPracticePage() {
           <Button size="lg" variant="ghost" onClick={() => setShowPoints(!showPoints)}>
             {showPoints ? "Sembunyikan" : "Lihat poin jawaban"}
           </Button>
-          <Button size="lg" className="bg-success text-success-text" onClick={() => patch.mutate({ id: q.id, status: "Siap" })}>Siap</Button>
-          <Button size="lg" className="bg-warning text-text-primary" onClick={() => patch.mutate({ id: q.id, status: "Perlu Latihan" })}>Perlu Latihan</Button>
+          <Button size="lg" className="bg-success text-onbright" onClick={() => patch.mutate({ id: q.id, status: "Siap" })}>Siap</Button>
+          <Button size="lg" className="bg-warning text-onbright" onClick={() => patch.mutate({ id: q.id, status: "Perlu Latihan" })}>Perlu Latihan</Button>
         </div>
       </Card>
     </div>

@@ -36,7 +36,7 @@ function SalaryChart({ items, expectation }: { items: Salary[]; expectation: num
         {expectation == null ? (
           <p className="text-[13px] text-text-muted">Isi ekspektasi gaji di Setup untuk garis pembanding.</p>
         ) : (
-          <p className="text-[13px] font-semibold text-accent-text-secondary">Garis putus-putus = ekspektasi kamu</p>
+          <p className="text-[13px] font-semibold text-accent-text">Garis putus-putus = ekspektasi kamu</p>
         )}
       </div>
       <svg viewBox={`0 0 1000 ${withData.length * 56 + 20}`} className="mt-4 w-full" role="img" aria-label="Chart range gaji per role">

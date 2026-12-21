@@ -24,9 +24,9 @@ const AuthPage = lazy(() => import("@/pages/AuthPage").then((m) => ({ default: m
 
 function RouteFallback() {
   return (
-    <div className="flex flex-col gap-gap" aria-busy="true">
-      <div className="h-32 animate-pulse rounded-lg bg-surface shadow-clay-md" />
-      <div className="h-64 animate-pulse rounded-lg bg-surface shadow-clay-md" />
+    <div className="flex flex-col gap-gap" aria-busy="true" aria-label="Memuat halaman">
+      <div className="soft-card h-32 animate-pulse" />
+      <div className="soft-card h-64 animate-pulse" />
     </div>
   );
 }

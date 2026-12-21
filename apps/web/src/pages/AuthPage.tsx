@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Eye, EyeOff } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button, Input, Field } from "@/components/ui";
+import { pageVariants, SPRING_SOFT } from "@/lib/motion";
 import { api, ApiError } from "@/lib/api";
 
 /**
@@ -49,27 +51,32 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-canvas p-4">
-      <div className="w-full max-w-md">
+    <div className="flex min-h-dvh items-center justify-center p-4">
+      <motion.div variants={pageVariants} initial="initial" animate="animate" className="w-full max-w-md">
         {/* Logo */}
         <div className="mb-6 flex items-center justify-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-md border-2 border-text-primary bg-accent text-text-primary shadow-clay-md">
+          <span className="soft-card flex h-14 w-14 items-center justify-center rounded-[20px] bg-lime text-onbright">
             <Briefcase size={26} aria-hidden />
           </span>
-          <span className="text-[24px] font-extrabold leading-tight">Job Application<br />Manager</span>
+          <span>
+            <span className="block text-[24px] font-extrabold leading-tight">Job Application Manager</span>
+            <span className="block text-[13px] font-semibold text-text-muted">Lacak lamaranmu</span>
+          </span>
         </div>
 
-        <div className="rounded-lg border-2 border-text-primary bg-surface p-card shadow-clay-lg">
-          {/* Tab */}
-          <div className="flex items-center gap-1 self-center rounded-md border-2 border-text-primary bg-surface-sunken p-1" role="tablist" aria-label="Masuk atau daftar">
-            <button role="tab" aria-selected={mode === "login"} onClick={() => switchMode("login")}
-              className={`h-9 flex-1 rounded-md text-[13px] font-semibold ${mode === "login" ? "border-2 border-text-primary bg-surface text-accent-text shadow-clay-sm" : "text-text-muted"}`}>
-              Masuk
-            </button>
-            <button role="tab" aria-selected={mode === "register"} onClick={() => switchMode("register")}
-              className={`h-9 flex-1 rounded-md text-[13px] font-semibold ${mode === "register" ? "border-2 border-text-primary bg-surface text-accent-text shadow-clay-sm" : "text-text-muted"}`}>
-              Daftar
-            </button>
+        <div className="soft-panel p-card">
+          {/* Tab segmented dengan pill yang meluncur, seperti FinFlow */}
+          <div className="flex items-center gap-1 self-center rounded-pill border border-line bg-surface-sunken p-1" role="tablist" aria-label="Masuk atau daftar">
+            {(["login", "register"] as const).map((m) => (
+              <button key={m} role="tab" aria-selected={mode === m} onClick={() => switchMode(m)}
+                className={`relative h-11 flex-1 cursor-pointer rounded-pill text-sm font-bold transition-colors focus-visible:outline-3 focus-visible:outline-focus ${mode === m ? "text-accent-text" : "text-text-muted hover:text-text-primary"}`}>
+                {mode === m && (
+                  <motion.span aria-hidden="true" layoutId="auth-tab-pill" transition={SPRING_SOFT}
+                    className="absolute inset-0 rounded-pill border border-line bg-surface shadow-soft-sm" />
+                )}
+                <span className="relative">{m === "login" ? "Masuk" : "Daftar"}</span>
+              </button>
+            ))}
           </div>
 
           <h1 className="mt-5 text-[22px] font-extrabold">
@@ -101,7 +108,7 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                   aria-pressed={showPassword}
-                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-2 border-transparent text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-3 focus-visible:outline-accent"
+                  className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-3 focus-visible:outline-focus"
                 >
                   {showPassword ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
                 </button>
@@ -109,7 +116,7 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
             </Field>
 
             {error && (
-              <p role="alert" className="rounded-md border-2 border-text-primary bg-danger-soft px-4 py-2.5 text-[13px] font-semibold text-danger-text">
+              <p role="alert" className="rounded-md bg-danger-soft px-4 py-2.5 text-[13px] font-semibold text-danger-text">
                 {error}
               </p>
             )}
@@ -119,7 +126,7 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
             </Button>
           </form>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

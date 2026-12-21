@@ -1,91 +1,123 @@
-/* Neobrutalist warm palette and app semantic tokens. */
+/* Mint Money design system, ported from FinFlow main.
+   Emerald carries positive progress (offer, diterima), lime is the single
+   accent for key moments (primary CTA, active nav pill), coral is the
+   negative signal (ditolak, deadline lewat). Semantic token names from the
+   previous theme stay so pages keep their meaning; values now match
+   FinFlow token for token in both modes. */
 @import "tailwindcss";
 
 :root {
-  --background: #fffdf5;
-  --foreground: #18181b;
+  --background: #f4fff7;
+  --foreground: #0e2a1f;
   --card: #ffffff;
-  --card-foreground: #18181b;
+  --card-foreground: #0e2a1f;
   --popover: #ffffff;
-  --popover-foreground: #18181b;
-  --primary: #facc15;
-  --primary-foreground: #18181b;
-  --secondary: #fbcfe8;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #a7f3d0;
-  --accent-foreground: #18181b;
-  --destructive: #fca5a5;
-  --destructive-foreground: #18181b;
-  --border: #18181b;
-  --input: #18181b;
-  --ring: #18181b;
+  --popover-foreground: #0e2a1f;
+  --primary: #c6f24e;
+  --primary-foreground: #0b2417;
+  --secondary: #eef9c8;
+  --secondary-foreground: #067a4d;
+  --muted: #e8f8ee;
+  --muted-foreground: #47665a;
+  --accent: #c6f24e;
+  --accent-foreground: #0b2417;
+  --destructive: #ff6b57;
+  --destructive-foreground: #0b2417;
+  --border: #cde7d8;
+  --input: #cde7d8;
+  --ring: #067a4d;
+  --shadow-rgb: 8 61 42;
+  --bg-gradient:
+    radial-gradient(circle at top left, rgba(198, 242, 78, 0.2), transparent 34%),
+    radial-gradient(circle at top right, rgba(22, 199, 132, 0.14), transparent 30%),
+    linear-gradient(180deg, #f4fff7 0%, #e9f9ef 100%);
 }
 
 [data-theme="dark"] {
-  --background: #24211d;
-  --foreground: #fffdf5;
-  --card: #302c26;
-  --card-foreground: #fffdf5;
-  --popover: #302c26;
-  --popover-foreground: #fffdf5;
-  --primary: #facc15;
-  --primary-foreground: #18181b;
-  --secondary: #553b4a;
-  --secondary-foreground: #fce7f3;
-  --muted: #3a352f;
-  --muted-foreground: #d6d0c5;
-  --accent: #245344;
-  --accent-foreground: #d1fae5;
-  --destructive: #7f3131;
-  --destructive-foreground: #ffe4e4;
-  --border: #fffdf5;
-  --input: #fffdf5;
-  --ring: #facc15;
+  --background: #0b1f17;
+  --foreground: #effff5;
+  --card: #12291e;
+  --card-foreground: #effff5;
+  --popover: #12291e;
+  --popover-foreground: #effff5;
+  --primary: #c6f24e;
+  --primary-foreground: #0b2417;
+  --secondary: #2a3d1e;
+  --secondary-foreground: #6ff2be;
+  --muted: #183427;
+  --muted-foreground: #a9c7b8;
+  --accent: #c6f24e;
+  --accent-foreground: #0b2417;
+  --destructive: #ff6b57;
+  --destructive-foreground: #0b2417;
+  --border: #2a4a3a;
+  --input: #2a4a3a;
+  --ring: #6ff2be;
+  --shadow-rgb: 0 0 0;
+  --bg-gradient:
+    radial-gradient(circle at top left, rgba(198, 242, 78, 0.1), transparent 34%),
+    radial-gradient(circle at top right, rgba(22, 199, 132, 0.16), transparent 30%),
+    linear-gradient(180deg, #0e261b 0%, #0b1f17 100%);
 }
 
 @theme {
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  /* Inter is the FinFlow typeface; self-hosted via @fontsource/inter so the
+     look does not depend on the visitor having Inter installed. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #fffdf5;
+  --color-canvas: #f4fff7;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f4f4f5;
-  --color-rail: #fef3c7;
-  --color-rail-strong: #fde68a;
-  --color-text-primary: #18181b;
-  --color-text-secondary: #3f3f46;
-  --color-text-muted: #52525b;
-  --color-accent: #facc15;
-  --color-accent-strong: #eab308;
-  --color-accent-text: #18181b;
-  --color-accent-soft: #fef08a;
-  --color-accent-secondary: #a7f3d0;
-  --color-accent-tertiary: #fbcfe8;
-  --color-success: #86efac;
-  --color-success-soft: #dcfce7;
-  --color-success-text: #14532d;
-  --color-warning: #facc15;
-  --color-warning-soft: #fef9c3;
-  --color-warning-text: #713f12;
-  --color-danger: #fca5a5;
-  --color-danger-soft: #fee2e2;
-  --color-danger-text: #7f1d1d;
-  --color-info: #bae6fd;
-  --color-info-soft: #e0f2fe;
-  --color-info-text: #0c4a6e;
-  --color-neutral: #d4d4d8;
-  --color-neutral-soft: #f4f4f5;
-  --color-neutral-text: #3f3f46;
-  --color-shadow-outer-1: #18181b;
-  --color-shadow-outer-2: #18181b;
-  --color-shadow-inner-dark: #18181b;
-  --color-shadow-highlight: #ffffff;
+  --color-surface-sunken: #e8f8ee;
+  --color-rail: #e8f8ee;
+  --color-rail-strong: #d9f2e8;
+  --color-line: #cde7d8;
+  --color-text-primary: #0e2a1f;
+  --color-text-secondary: #33523f;
+  --color-text-muted: #47665a;
+  --color-onbright: #0b2417;
+  --color-focus: #067a4d;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  /* FinFlow identity tokens */
+  --color-lime: #c6f24e;
+  --color-lime-soft: #eef9c8;
+  --color-emerald: #16c784;
+  --color-emerald-soft: #dff5e6;
+  --color-emerald-deep: #067a4d;
+  --color-teal: #0b7a63;
+  --color-teal-soft: #d9f2e8;
+  --color-teal-deep: #075e4b;
+  --color-coral: #ff6b57;
+  --color-coral-soft: #ffe7e2;
+  --color-coral-deep: #b92e1d;
+
+  /* Semantic aliases kept from the previous theme */
+  --color-accent: #c6f24e;
+  --color-accent-strong: #b8e33d;
+  --color-accent-text: #067a4d;
+  --color-accent-soft: #eef9c8;
+  --color-accent-secondary: #16c784;
+  --color-accent-tertiary: #ff6b57;
+  --color-success: #16c784;
+  --color-success-soft: #dff5e6;
+  --color-success-text: #067a4d;
+  --color-warning: #c6f24e;
+  --color-warning-soft: #eef9c8;
+  --color-warning-text: #0b2417;
+  --color-danger: #ff6b57;
+  --color-danger-soft: #ffe7e2;
+  --color-danger-text: #b92e1d;
+  --color-info: #dff5e6;
+  --color-info-soft: #d9f2e8;
+  --color-info-text: #075e4b;
+  --color-neutral: #9fb8a9;
+  --color-neutral-soft: #e8f8ee;
+  --color-neutral-text: #47665a;
+
+  /* FinFlow soft radius scale: input 16, card 28, panel 32 */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
 
   --spacing-card: 24px;
@@ -99,91 +131,168 @@
   --container-table-lg: 900px;
   --container-modal: 90dvh;
 
-  --shadow-clay-sm: 2px 2px 0 var(--color-shadow-outer-1);
-  --shadow-clay-md: 4px 4px 0 var(--color-shadow-outer-1);
-  --shadow-clay-lg: 6px 6px 0 var(--color-shadow-outer-1);
-  --shadow-clay-pressed: 1px 1px 0 var(--color-shadow-outer-1);
-  --shadow-neo-sm: 2px 2px 0 var(--color-shadow-outer-1);
-  --shadow-neo-md: 4px 4px 0 var(--color-shadow-outer-1);
-  --shadow-neo-lg: 6px 6px 0 var(--color-shadow-outer-1);
+  /* Soft elevation, same recipes as FinFlow .soft-card/.soft-panel */
+  --shadow-soft-sm: 0 8px 24px -12px rgb(var(--shadow-rgb) / 0.2);
+  --shadow-soft-md: 0 16px 40px -16px rgb(var(--shadow-rgb) / 0.22);
+  --shadow-soft-lg: 0 24px 48px -16px rgb(var(--shadow-rgb) / 0.3);
+  --shadow-soft-inset: inset 0 2px 6px rgb(var(--shadow-rgb) / 0.08);
 }
 
 [data-theme="dark"] {
-  --color-canvas: #24211d;
-  --color-surface: #302c26;
-  --color-surface-sunken: #1d1b18;
-  --color-rail: #302c26;
-  --color-rail-strong: #423c33;
-  --color-text-primary: #fffdf5;
-  --color-text-secondary: #e5dfd3;
-  --color-text-muted: #c2baad;
-  --color-accent: #facc15;
-  --color-accent-strong: #fde047;
-  --color-accent-text: #fde68a;
-  --color-accent-soft: #564710;
-  --color-accent-secondary: #245344;
-  --color-accent-tertiary: #553b4a;
-  --color-success: #86efac;
-  --color-success-soft: #17452c;
-  --color-success-text: #bbf7d0;
-  --color-warning: #fde047;
-  --color-warning-soft: #564710;
-  --color-warning-text: #fef08a;
-  --color-danger: #fca5a5;
-  --color-danger-soft: #582b2b;
-  --color-danger-text: #fecaca;
-  --color-info: #bae6fd;
-  --color-info-soft: #164453;
-  --color-info-text: #c4f1ff;
-  --color-neutral: #a8a29e;
-  --color-neutral-soft: #49443e;
-  --color-neutral-text: #f5f5f4;
-  --color-shadow-outer-1: #000000;
-  --color-shadow-outer-2: #000000;
-  --color-shadow-inner-dark: #000000;
-  --color-shadow-highlight: #ffffff;
+  --color-canvas: #0b1f17;
+  --color-surface: #12291e;
+  --color-surface-sunken: #183427;
+  --color-rail: #183427;
+  --color-rail-strong: #123d30;
+  --color-line: #2a4a3a;
+  --color-text-primary: #effff5;
+  --color-text-secondary: #cfe8d8;
+  --color-text-muted: #a9c7b8;
+  --color-focus: #6ff2be;
+
+  --color-lime-soft: #2a3d1e;
+  --color-emerald-soft: #173b2a;
+  --color-emerald-deep: #6ff2be;
+  --color-teal: #16c784;
+  --color-teal-soft: #123d30;
+  --color-teal-deep: #8fe8c3;
+  --color-coral-soft: #4a241e;
+  --color-coral-deep: #ff9a8a;
+
+  --color-accent-strong: #d4f76a;
+  --color-accent-text: #6ff2be;
+  --color-accent-soft: #2a3d1e;
+  --color-success-soft: #173b2a;
+  --color-success-text: #6ff2be;
+  --color-warning-soft: #2a3d1e;
+  --color-warning-text: #eef9c8;
+  --color-danger-soft: #4a241e;
+  --color-danger-text: #ff9a8a;
+  --color-info: #173b2a;
+  --color-info-soft: #123d30;
+  --color-info-text: #8fe8c3;
+  --color-neutral: #6f8c7c;
+  --color-neutral-soft: #183427;
+  --color-neutral-text: #a9c7b8;
 }
 
 body {
-  background: var(--color-canvas);
+  overflow-x: clip;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--color-text-primary);
   font-family: var(--font-sans);
+  font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Bold outlines and compact corners across all routes. */
-[class~="bg-surface"],
-[class~="bg-surface-sunken"],
-[class~="bg-rail"],
-[class~="bg-success-soft"],
-[class~="bg-danger-soft"],
-[class~="bg-accent-soft"] {
-  border: 2px solid var(--color-text-primary);
-  border-radius: var(--radius-md);
+/* Bright fills always carry dark text: white on lime/emerald/coral fails
+   AA, dark green passes in both modes (same rule as FinFlow). */
+.bg-accent,
+.bg-lime,
+.bg-emerald,
+.bg-coral,
+.bg-success,
+.bg-warning,
+.bg-danger,
+.bg-accent-secondary,
+.bg-accent-tertiary {
+  color: var(--color-onbright);
 }
 
-[class*="shadow-clay-"] {
-  border-color: var(--color-text-primary);
-  border-radius: var(--radius-md);
+/* FinFlow component recipes, shared by Layout and ui primitives. */
+.soft-panel {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  border-radius: 2rem;
+  box-shadow: var(--shadow-soft-md);
 }
 
-[class~="rounded-pill"] {
-  border-radius: var(--radius-md);
+.soft-card {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-soft-sm);
 }
 
-button,
-a,
+.soft-button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px -12px rgb(var(--shadow-rgb) / 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease;
+}
+
+.soft-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -14px rgb(var(--shadow-rgb) / 0.38);
+}
+
+.soft-button:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 16px -10px rgb(var(--shadow-rgb) / 0.35);
+}
+
+.soft-input {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.soft-input:focus,
+.soft-input:focus-within {
+  outline: none;
+  border-color: color-mix(in srgb, var(--color-teal) 65%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-teal) 16%, transparent);
+}
+
+/* Floating mobile bottom navigation: detached, translucent, soft shadow.
+   Blur is reserved for this one element, as in FinFlow. */
+.floating-nav {
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-line) 75%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    0 24px 48px -16px rgb(var(--shadow-rgb) / 0.38),
+    0 8px 20px -8px rgb(var(--shadow-rgb) / 0.24);
+}
+
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px -18px rgb(var(--shadow-rgb) / 0.3);
+}
+
+/* Elevated surfaces get the soft 1px line border, so page sections and
+   table shells that only carry a shadow class still read as soft cards. */
+[class*="shadow-soft-md"],
+[class*="shadow-soft-lg"] {
+  border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+}
+
+button:not(:disabled),
+a[href],
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
 [role="button"],
 [role="tab"] {
-  transition-property: transform, box-shadow, background-color, color;
-  transition-duration: 150ms;
+  cursor: pointer;
 }
 
-button:not(:disabled):active,
-a:active,
-[role="button"]:active,
-[role="tab"]:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--color-text-primary);
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
 }
 
 button,
@@ -203,6 +312,35 @@ table,
   font-variant-numeric: tabular-nums;
 }
 
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-neutral);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-emerald) 70%, transparent);
+  background-clip: padding-box;
+}
+
+@media (prefers-contrast: high) {
+  .soft-panel,
+  .soft-card,
+  .soft-button,
+  .soft-input {
+    border-color: color-mix(in srgb, var(--color-text-primary) 55%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -211,5 +349,10 @@ table,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .card-hover:hover,
+  .soft-button:hover {
+    transform: none;
   }
 }

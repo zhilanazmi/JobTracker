@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Scale } from "lucide-react";
+import { motion } from "framer-motion";
 import { Card, CardTitle, StatusBadge, Button } from "@/components/ui";
+import { staggerContainer, staggerItem } from "@/lib/motion";
 import { api } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import { offerScore, topScoreIds } from "@jam/shared";
@@ -84,7 +86,7 @@ export function OffersPage() {
       </div>
 
       {totalWeights !== 100 && (
-        <div className="rounded-md bg-danger-soft px-5 py-3 text-[15px] font-semibold text-danger-text shadow-clay-sm" role="alert">
+        <div className="rounded-md bg-danger-soft px-5 py-3 text-[15px] font-semibold text-danger-text shadow-soft-sm" role="alert">
           Total bobot {totalWeights}%, harus 100% agar skor valid.
         </div>
       )}
@@ -104,7 +106,7 @@ export function OffersPage() {
                 max={100}
                 value={weights[k]}
                 onChange={(e) => setWeight(k, Number(e.target.value))}
-                className="h-2 w-full cursor-pointer appearance-none rounded-pill bg-surface-sunken shadow-clay-pressed accent-accent"
+                className="h-2 w-full cursor-pointer appearance-none rounded-pill bg-surface-sunken shadow-soft-inset accent-emerald"
                 aria-label={`Bobot ${k}`}
               />
             </label>
@@ -116,11 +118,13 @@ export function OffersPage() {
       {offers.length === 0 ? (
         <Card className="py-12 text-center text-text-secondary">Belum ada offer. Buat dari Job Tracker (drawer → Buat Offer) saat kamu Offering.</Card>
       ) : (
-        <div className="grid grid-cols-1 gap-gap md:grid-cols-3">
+        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="grid grid-cols-1 gap-gap md:grid-cols-3">
           {selected.map((o) => (
-            <OfferCard key={o.id} offer={o} score={scoreOf(o)} isTop={topIds.has(Number(o.id))} />
+            <motion.div key={o.id} variants={staggerItem} className="h-full">
+              <OfferCard offer={o} score={scoreOf(o)} isTop={topIds.has(Number(o.id))} />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {/* Radar sederhana: 3 axis WLB/Jenjang/Budaya */}
@@ -187,10 +191,10 @@ function dataPoints(cx: number, cy: number, r: number, values: number[]): string
 function OfferCard({ offer, score, isTop }: { offer: Offer; score: number; isTop: boolean }) {
   const initials = offer.perusahaan.slice(0, 2).toUpperCase();
   return (
-    <Card className={`relative flex flex-col ${isTop ? "ring-3 ring-accent-tertiary -translate-y-1.5" : ""}`}>
-      {isTop && <span className="absolute -top-3 right-4 rounded-pill bg-accent-tertiary px-3 py-0.5 text-xs font-extrabold shadow-clay-sm">Skor Tertinggi</span>}
+    <Card className={`card-hover relative flex h-full flex-col ${isTop ? "ring-2 ring-lime -translate-y-1.5" : ""}`}>
+      {isTop && <span className="absolute -top-3 right-4 rounded-pill bg-lime px-3 py-1 text-onbright text-xs font-extrabold shadow-soft-sm">Skor Tertinggi</span>}
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-accent-soft text-[15px] font-extrabold text-accent-text shadow-clay-sm">{initials}</span>
+        <span className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-line bg-accent-soft text-[15px] font-extrabold text-accent-text shadow-soft-sm">{initials}</span>
         <div className="min-w-0">
           <h3 className="truncate text-lg font-extrabold">{offer.perusahaan}</h3>
           <p className="text-[13px] text-text-secondary">{offer.posisi}</p>
@@ -199,7 +203,7 @@ function OfferCard({ offer, score, isTop }: { offer: Offer; score: number; isTop
       <p className="mt-4 text-[24px] font-extrabold">{formatRupiah(offer.gajiPokok)}</p>
       <p className="text-xs text-text-muted">Gaji Pokok</p>
       {offer.tunjangan && <p className="mt-2 text-[13px] text-text-secondary">{offer.tunjangan}</p>}
-      <div className="mt-3 rounded-md bg-surface-sunken p-3 shadow-clay-pressed">
+      <div className="mt-3 rounded-[20px] border border-line bg-surface-sunken p-4">
         <p className="text-[13px] font-semibold text-text-secondary">THP Estimasi</p>
         <p className="text-[15px] font-extrabold">{formatRupiah(offer.thpEstimasi)}</p>
       </div>
@@ -216,7 +220,7 @@ function OfferCard({ offer, score, isTop }: { offer: Offer; score: number; isTop
         ))}
       </dl>
       <div className="mt-auto flex items-center justify-between pt-4">
-        <span className="flex h-14 w-14 items-center justify-center rounded-pill bg-accent text-lg font-extrabold text-text-primary shadow-clay-md">{score.toFixed(1)}</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-pill bg-lime text-lg font-extrabold text-onbright shadow-soft-md">{score.toFixed(1)}</span>
         {offer.catatan && <StatusBadge label={offer.catatan.slice(0, 24)} warnaToken="neutral" />}
       </div>
     </Card>

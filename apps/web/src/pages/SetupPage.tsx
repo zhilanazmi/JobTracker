@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2, Plus, Check, ListChecks, GripVertical } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Button, Input, Select, Field, Card, CardTitle, StatusBadge } from "@/components/ui";
+import { popVariants } from "@/lib/motion";
 import { api } from "@/lib/api";
 import { useOptions, type OptionItem } from "@/hooks/useDashboard";
 
@@ -196,7 +198,7 @@ function OptionColumn({
             onDragStart={() => onDragStart(o.id)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); onDrop(tipe, o.id); }}
-            className={`flex h-12 items-center gap-3 rounded-md bg-surface-sunken px-3 shadow-clay-pressed ${dragId === o.id ? "opacity-50" : ""}`}
+            className={`flex min-h-14 flex-wrap items-center gap-3 rounded-[20px] border border-line bg-surface px-4 py-2 shadow-soft-sm ${dragId === o.id ? "opacity-50" : ""}`}
           >
             <span aria-hidden className="cursor-grab text-text-muted">
               <GripVertical size={16} />
@@ -206,29 +208,29 @@ function OptionColumn({
               value={o.label}
               onChange={(e) => onPatch({ id: o.id, label: e.target.value })}
               aria-label={`Nama ${title}: ${o.label}`}
-              className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold focus:outline-2 focus:outline-accent"
+              className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold focus:outline-2 focus:outline-focus"
             />
             <StatusBadge label={o.label} warnaToken={o.warnaToken} />
             <select
               value={o.warnaToken}
               onChange={(e) => onPatch({ id: o.id, warnaToken: e.target.value })}
               aria-label={`Warna ${o.label}`}
-              className="rounded-md bg-surface px-1.5 py-1 text-xs shadow-clay-sm"
+              className="soft-input h-11 cursor-pointer rounded-pill bg-surface px-3 text-xs font-semibold"
             >
               {COLOR_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <button onClick={() => onRemove(o)} aria-label={`Hapus ${o.label}`} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text">
+            <button onClick={() => onRemove(o)} aria-label={`Hapus ${o.label}`} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-text-muted transition-colors hover:bg-danger-soft hover:text-danger-text focus-visible:outline-3 focus-visible:outline-danger">
               <Trash2 size={16} aria-hidden />
             </button>
           </li>
         ))}
-        <li className="flex h-12 items-center gap-2">
+        <li className="flex items-center gap-2">
           <Input
             value={newLabel}
             onChange={(e) => setNewLabel(e.target.value)}
             placeholder={`+ Tambah ${title.toLowerCase()}`}
             aria-label={`Nama ${title} baru`}
-            className="!h-10"
+            
             onKeyDown={(e) => {
               if (e.key === "Enter" && newLabel.trim()) {
                 onAdd({ tipe, label: newLabel.trim(), urutan: list.length + 1, warnaToken: "neutral", isTerminal: false });
@@ -271,19 +273,21 @@ function SampleDataCard() {
       <div className="mt-4 flex items-center gap-3">
         <Button variant="danger" size="sm" onClick={() => setConfirming(true)}><Trash2 size={15} aria-hidden /> Hapus Data Contoh</Button>
       </div>
-      {confirming && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-          <button className="absolute inset-0 bg-text-primary/45" onClick={() => setConfirming(false)} aria-label="Batal" />
-          <div className="relative max-w-md rounded-xl bg-surface p-card shadow-clay-lg">
-            <h2 id="confirm-title" className="text-xl font-extrabold">Hapus semua data contoh?</h2>
-            <p className="mt-2 text-[15px] text-text-secondary">Tindakan ini tidak bisa dibatalkan. Semua baris isSample akan dihapus permanen.</p>
-            <div className="mt-5 flex justify-end gap-3">
-              <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>Batal</Button>
-              <Button variant="danger" size="sm" loading={remove.isPending} onClick={() => remove.mutate()}>Ya, Hapus</Button>
-            </div>
+      <AnimatePresence>
+        {confirming && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+            <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 cursor-pointer bg-text-primary/45" onClick={() => setConfirming(false)} aria-label="Batal" />
+            <motion.div variants={popVariants} initial="hidden" animate="show" exit="exit" className="soft-panel relative w-full max-w-md p-card">
+              <h2 id="confirm-title" className="text-xl font-extrabold">Hapus semua data contoh?</h2>
+              <p className="mt-2 text-[15px] text-text-secondary">Tindakan ini tidak bisa dibatalkan. Semua baris isSample akan dihapus permanen.</p>
+              <div className="mt-5 flex justify-end gap-3">
+                <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>Batal</Button>
+                <Button variant="danger" size="sm" loading={remove.isPending} onClick={() => remove.mutate()}>Ya, Hapus</Button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </Card>
   );
 }

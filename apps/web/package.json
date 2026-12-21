@@ -9,9 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/nunito": "^5.1.0",
+    "@fontsource/inter": "^5.3.2",
     "@jam/shared": "workspace:*",
     "@tanstack/react-query": "^5.62.11",
+    "framer-motion": "^15.0.3",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

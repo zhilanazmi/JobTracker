@@ -1,7 +1,7 @@
 /**
- * Cmp · StatusBadge dari .pen: pill, fill soft, teks solid, clay-sm.
- * Pemetaan warna default per status (bisa dioverride warnaToken dari
- * option_lists — Setup bisa ganti warna per status).
+ * StatusBadge pill soft Mint Money: fill soft, teks deep yang lolos AA.
+ * Offering/diterima emerald, proses dan interview lime-soft, ditolak
+ * coral-soft. Pemetaan bisa dioverride warnaToken dari option_lists.
  */
 const TOKEN_CLASS: Record<string, string> = {
   success: "bg-success-soft text-success-text",
@@ -40,7 +40,7 @@ export function StatusBadge({
   const token = warnaToken ?? DEFAULT_TOKEN[label] ?? "neutral";
   return (
     <span
-      className={`inline-flex items-center rounded-md border-2 border-text-primary px-3 py-1 text-xs font-bold shadow-clay-sm whitespace-nowrap ${TOKEN_CLASS[token] ?? TOKEN_CLASS.neutral}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-pill border border-line px-3 py-1 text-xs font-bold ${TOKEN_CLASS[token] ?? TOKEN_CLASS.neutral}`}
     >
       {label}
     </span>

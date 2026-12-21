@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-/** Neobrutalist card with bold outline and hard offset shadow. */
+/** Soft card FinFlow: radius 28, border line tipis, shadow lembut. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-lg border-2 border-text-primary bg-surface p-card shadow-clay-md ${className}`}>{children}</div>;
+  return <div className={`soft-card p-card ${className}`}>{children}</div>;
 }
 
 /** Judul seksi dalam kartu: h2 22/700. */

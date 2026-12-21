@@ -85,8 +85,8 @@ function FollowUpButton({ contact }: { contact: Contact }) {
       onClick={(e) => { e.stopPropagation(); followUp.mutate(); }}
       disabled={followUp.isPending || done}
       aria-live="polite"
-      className={`cursor-pointer rounded-pill px-3 py-1.5 text-xs font-semibold shadow-clay-sm transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
-        done ? "bg-success-soft text-success-text" : "bg-accent-soft text-accent-text hover:shadow-clay-md"
+      className={`min-h-11 cursor-pointer rounded-pill border border-line px-4 text-xs font-bold shadow-soft-sm transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+        done ? "bg-success-soft text-success-text" : "bg-accent-soft text-accent-text hover:shadow-soft-md"
       }`}
     >
       {followUp.isPending ? "Mengirim…" : done ? "✓ Terkirim" : "Follow-up"}
