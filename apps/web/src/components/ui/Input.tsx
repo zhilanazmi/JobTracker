@@ -24,12 +24,40 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 );
 Textarea.displayName = "Textarea";
 
-/** Label 13/600 di atas input. */
-export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * Label 13/600 di atas input, dengan penanda wajib, hint, dan pesan error
+ * per-field. Error diumumkan lewat role="alert" agar terbaca pembaca layar.
+ */
+export function Field({
+  label,
+  required = false,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  hint?: string;
+  error?: string | null;
+  children: React.ReactNode;
+}) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-semibold text-text-secondary">{label}</span>
+      <span className="text-[13px] font-semibold text-text-secondary">
+        {label}
+        {required && (
+          <span className="text-danger-text" aria-hidden>
+            {" *"}
+          </span>
+        )}
+      </span>
       {children}
+      {hint && !error && <span className="text-xs text-text-muted">{hint}</span>}
+      {error && (
+        <span role="alert" className="text-xs font-semibold text-danger-text">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

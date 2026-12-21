@@ -16,23 +16,36 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+interface RequestOptions {
+  /** Jangan redirect ke /login saat 401 (cek sesi di landing, dsb). */
+  silent401?: boolean;
+}
+
+const PUBLIC_PATHS = ["/", "/login", "/register"];
+
+async function request<T>(path: string, init?: RequestInit, opts: RequestOptions = {}, retried = false): Promise<T> {
   const res = await fetch(path, {
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
   if (res.status === 401) {
-    // Coba refresh sekali, lalu ulang.
-    const refreshed = await fetch("/api/auth/refresh", { method: "POST" });
-    if (refreshed.ok) {
-      return request<T>(path, init);
+    // 401 dari login/register adalah jawaban sah (kredensial salah),
+    // bukan sesi kedaluwarsa: teruskan sebagai error agar form bisa
+    // menampilkan pesannya, jangan reload halaman.
+    const isAuthAttempt = path.startsWith("/api/auth/login") || path.startsWith("/api/auth/register");
+    if (!isAuthAttempt && !retried) {
+      const refreshed = await fetch("/api/auth/refresh", { method: "POST" });
+      if (refreshed.ok) return request<T>(path, init, opts, true);
     }
-    window.location.href = "/login";
-    throw new ApiError(401, "UNAUTHENTICATED", "Sesi berakhir");
+    if (!isAuthAttempt && !opts.silent401 && !PUBLIC_PATHS.includes(window.location.pathname)) {
+      const from = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = `/login?from=${from}`;
+    }
+    // Jatuh ke parsing error di bawah agar pemanggil menerima ApiError.
   }
   if (!res.ok) {
     let code = "ERROR";
-    let message = res.statusText;
+    let message = "Terjadi kesalahan. Coba lagi sebentar.";
     let fields: Record<string, string[]> | undefined;
     try {
       const body = await res.json();
@@ -40,7 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       message = body?.error?.message ?? message;
       fields = body?.error?.fields;
     } catch {
-      // bukan JSON — pakai default
+      // bukan JSON, pakai pesan generik berbahasa Indonesia di atas
     }
     throw new ApiError(res.status, code, message, fields);
   }
@@ -48,7 +61,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>(path),
+  get: <T>(path: string, opts?: RequestOptions) => request<T>(path, undefined, opts),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "POST", body: body != null ? JSON.stringify(body) : undefined }),
   patch: <T>(path: string, body?: unknown) =>

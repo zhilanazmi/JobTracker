@@ -1,10 +1,14 @@
+import { useEffect } from "react";
 import {
   ArrowDown, ArrowRight, BellRing, BriefcaseBusiness, CalendarDays,
-  Check, ChevronRight, FileText, LayoutDashboard, MessageCircle, Search,
+  Check, ChevronRight, FileText, LayoutDashboard, MessageCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { pressable, staggerContainer, staggerItem } from "@/lib/motion";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { api } from "@/lib/api";
 
 /**
  * Landing publik di "/" (dari commit lokal Zhillan 154db4b), disesuaikan
@@ -17,12 +21,12 @@ import { pressable, staggerContainer, staggerItem } from "@/lib/motion";
 const stages = [
   { label: "Tersimpan", count: "04", tone: "bg-neutral-soft text-neutral-text", bar: "w-1/3 bg-neutral" },
   { label: "Dilamar", count: "08", tone: "bg-teal-soft text-teal-deep", bar: "w-full bg-teal" },
-  { label: "Interview", count: "03", tone: "bg-lime-soft text-warning-text", bar: "w-3/4 bg-lime" },
+  { label: "Interview", count: "03", tone: "bg-warning-soft text-warning-text", bar: "w-3/4 bg-warning" },
   { label: "Selesai", count: "02", tone: "bg-emerald-soft text-emerald-deep", bar: "w-1/2 bg-emerald" },
 ];
 
 const sampleJobs = [
-  { company: "Ruang Digital", role: "Product Designer", date: "Hari ini", status: "Interview", tone: "bg-lime-soft text-warning-text", icon: CalendarDays },
+  { company: "Ruang Digital", role: "Product Designer", date: "Hari ini", status: "Interview", tone: "bg-warning-soft text-warning-text", icon: CalendarDays },
   { company: "Karya Teknologi", role: "UX Researcher", date: "Besok", status: "Follow-up", tone: "bg-coral-soft text-coral-deep", icon: MessageCircle },
   { company: "Studio Tumbuh", role: "Visual Designer", date: "12 Okt", status: "Dilamar", tone: "bg-teal-soft text-teal-deep", icon: BriefcaseBusiness },
 ];
@@ -65,6 +69,20 @@ const reveal = {
 } as const;
 
 export function LandingPage() {
+  // Cek sesi diam-diam: pengguna yang sudah masuk diarahkan ke dashboard,
+  // bukan disuruh daftar lagi. 401 di sini tidak memicu redirect.
+  const { data: profile } = useQuery({
+    queryKey: ["profile"],
+    queryFn: () => api.get<{ nama: string }>("/api/profile", { silent401: true }),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const loggedIn = Boolean(profile);
+
+  useEffect(() => {
+    document.title = "Job Application Manager · Lacak Lamaran Kerja";
+  }, []);
+
   return (
     <main className="landing min-h-dvh overflow-x-clip text-text-primary">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-6 lg:px-10">
@@ -97,18 +115,21 @@ export function LandingPage() {
           </a>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            to="/login"
-            className="hidden min-h-11 items-center rounded-pill px-4 text-sm font-bold text-text-secondary hover:bg-surface hover:text-text-primary sm:inline-flex"
-          >
-            Masuk
-          </Link>
+          <ThemeToggle />
+          {!loggedIn && (
+            <Link
+              to="/login"
+              className="inline-flex min-h-11 items-center rounded-pill px-3 text-sm font-bold text-text-secondary hover:bg-surface hover:text-text-primary sm:px-4"
+            >
+              Masuk
+            </Link>
+          )}
           <motion.span {...pressable} className="inline-flex">
             <Link
-              to="/register"
-              className="soft-button inline-flex items-center gap-2 bg-lime px-5 text-sm font-extrabold text-onbright"
+              to={loggedIn ? "/dashboard" : "/register"}
+              className="soft-button inline-flex items-center gap-2 bg-lime px-4 text-sm font-extrabold text-onbright sm:px-5"
             >
-              Coba sekarang <ArrowRight size={16} aria-hidden />
+              {loggedIn ? "Buka dashboard" : "Coba sekarang"} <ArrowRight size={16} aria-hidden />
             </Link>
           </motion.span>
         </div>
@@ -137,10 +158,10 @@ export function LandingPage() {
           <motion.div variants={staggerItem} className="mt-8 flex flex-wrap items-center gap-3">
             <motion.span {...pressable} className="inline-flex">
               <Link
-                to="/register"
+                to={loggedIn ? "/dashboard" : "/register"}
                 className="soft-button inline-flex min-h-12 items-center gap-2 bg-lime px-6 font-extrabold text-onbright"
               >
-                Mulai kelola lamaran <ArrowRight size={18} aria-hidden />
+                {loggedIn ? "Lanjut ke dashboard" : "Mulai kelola lamaran"} <ArrowRight size={18} aria-hidden />
               </Link>
             </motion.span>
             <a
@@ -168,8 +189,8 @@ export function LandingPage() {
                   Contoh tampilan, bukan data pengguna
                 </p>
               </div>
-              <span className="inline-flex min-h-9 items-center gap-2 rounded-pill bg-surface-sunken px-3 text-xs font-bold text-text-secondary">
-                <Search size={14} aria-hidden /> Cari lamaran
+              <span className="inline-flex min-h-9 items-center rounded-pill bg-warning-soft px-3 text-xs font-bold text-warning-text">
+                Data contoh
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -322,10 +343,10 @@ export function LandingPage() {
           </div>
           <motion.span {...pressable} className="inline-flex shrink-0">
             <Link
-              to="/register"
+              to={loggedIn ? "/dashboard" : "/register"}
               className="soft-button inline-flex min-h-12 items-center gap-2 bg-surface px-6 font-extrabold text-text-primary"
             >
-              Buat akun <ArrowRight size={18} aria-hidden />
+              {loggedIn ? "Buka dashboard" : "Buat akun"} <ArrowRight size={18} aria-hidden />
             </Link>
           </motion.span>
         </div>
@@ -339,12 +360,20 @@ export function LandingPage() {
           Job Application Manager
         </Link>
         <p>Ruang kerja untuk mengelola proses pencarian kerja.</p>
-        <Link
-          to="/login"
-          className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 font-bold hover:bg-surface hover:text-text-primary"
-        >
-          Masuk <ArrowRight size={15} aria-hidden />
-        </Link>
+        <nav className="flex flex-wrap items-center gap-1" aria-label="Navigasi footer">
+          <a href="#cara-kerja" className="inline-flex min-h-11 items-center rounded-pill px-3 font-bold hover:bg-surface hover:text-text-primary">
+            Cara kerja
+          </a>
+          <a href="#fitur" className="inline-flex min-h-11 items-center rounded-pill px-3 font-bold hover:bg-surface hover:text-text-primary">
+            Fitur
+          </a>
+          <Link
+            to={loggedIn ? "/dashboard" : "/login"}
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 font-bold hover:bg-surface hover:text-text-primary"
+          >
+            {loggedIn ? "Dashboard" : "Masuk"} <ArrowRight size={15} aria-hidden />
+          </Link>
+        </nav>
       </footer>
     </main>
   );

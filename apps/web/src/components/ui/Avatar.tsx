@@ -7,7 +7,8 @@ export function Avatar({ initials, size = 40 }: { initials: string; size?: numbe
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-[16px] border border-line bg-emerald font-bold text-onbright shadow-soft-sm"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
-      aria-label={initials}
+      role="img"
+      aria-label={`Avatar ${initials}`}
     >
       {initials}
     </span>

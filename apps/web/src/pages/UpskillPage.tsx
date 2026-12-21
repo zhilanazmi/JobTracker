@@ -19,14 +19,25 @@ const columns: ColumnDef<Upskill>[] = [
   { key: "skill", label: "Skill", className: "font-semibold" },
   { key: "kategori", label: "Kategori", render: (u) => (u.kategori ? <StatusBadge label={u.kategori} warnaToken="accent" /> : "-") },
   { key: "platform", label: "Platform" },
-  { key: "progress", label: "Progress", render: (u) => (
-    <div className="flex items-center gap-2">
-      <div className="h-4 w-32 rounded-pill bg-surface-sunken">
-        <div className="h-4 rounded-pill bg-accent" style={{ width: `${u.progress}%` }} />
+  { key: "progress", label: "Progress", render: (u) => {
+    const pct = Math.min(100, Math.max(0, u.progress ?? 0));
+    return (
+      <div className="flex items-center gap-2">
+        <div
+          className="h-4 w-32 rounded-pill bg-surface-sunken"
+          role="progressbar"
+          aria-label={`Progress ${u.skill}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+        >
+          <div className="h-4 rounded-pill bg-emerald-deep" style={{ width: `${pct}%` }} />
+        </div>
+        <span className="text-[13px] font-extrabold">{pct}%</span>
       </div>
-      <span className="text-[13px] font-extrabold">{u.progress}%</span>
-    </div>
-  ) },
+    );
+  } },
+  { key: "linkCourse", label: "Course", render: (u) => <LinkCell url={u.linkCourse} label="Buka" /> },
   { key: "status", label: "Status", render: (u) => (u.status ? <StatusBadge label={u.status} warnaToken={u.status === "Selesai" ? "success" : u.status === "Sedang Belajar" ? "info" : "neutral"} /> : "-") },
   { key: "targetSelesai", label: "Target", render: (u) => formatDate(u.targetSelesai) },
   { key: "linkSertifikat", label: "Sertifikat", render: (u) => <LinkCell url={u.linkSertifikat} label="Lihat" /> },
@@ -40,7 +51,8 @@ const fields: FormFieldDef[] = [
   { name: "prioritas", label: "Prioritas", type: "select", options: ["Tinggi", "Sedang", "Rendah"] },
   { name: "status", label: "Status", type: "select", options: ["Belum Mulai", "Sedang Belajar", "Selesai"] },
   { name: "targetSelesai", label: "Target Selesai", type: "date" },
-  { name: "progress", label: "Progress (%)", type: "number" },
+  { name: "progress", label: "Progress (%)", type: "number", min: 0, max: 100, step: "1" },
+  { name: "linkSertifikat", label: "Link Sertifikat", type: "url", placeholder: "https://…" },
 ];
 
 export function UpskillPage() {

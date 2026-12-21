@@ -36,11 +36,12 @@ const sizeClass: Record<Size, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = "primary", size = "md", loading = false, disabled, className = "", children, ...rest }, ref) => {
+  ({ variant = "primary", size = "md", loading = false, disabled, type = "button", className = "", children, ...rest }, ref) => {
     const isDisabled = disabled || loading;
     return (
       <motion.button
         ref={ref}
+        type={type}
         disabled={isDisabled}
         aria-busy={loading || undefined}
         whileTap={isDisabled ? undefined : pressable.whileTap}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CrudTable, LinkCell, type ColumnDef, type FormFieldDef } from "@/components/CrudTable";
-import { Avatar, StatusBadge } from "@/components/ui";
+import { Avatar, StatusBadge, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { daysBetween, todayWIB } from "@jam/shared";
@@ -33,7 +33,7 @@ const columns: ColumnDef<Contact>[] = [
   },
   { key: "perusahaan", label: "Perusahaan" },
   { key: "posisi", label: "Posisi" },
-  { key: "kontak", label: "Kontak", render: (c) => <LinkCell url={c.kontak?.startsWith("http") ? c.kontak : null} label={c.kontak ?? ""} /> },
+  { key: "kontak", label: "Kontak", render: (c) => <LinkCell url={c.kontak} label="Buka" /> },
   {
     key: "kontakTerakhir", label: "Kontak Terakhir",
     render: (c) => {
@@ -48,7 +48,7 @@ const columns: ColumnDef<Contact>[] = [
   },
   { key: "statusFollowUp", label: "Status", render: (c) => (c.statusFollowUp ? <StatusBadge label={c.statusFollowUp} warnaToken={c.statusFollowUp === "Perlu Follow-up" ? "danger" : c.statusFollowUp === "Menunggu Balasan" ? "info" : "success"} /> : "-") },
   {
-    key: "aksi", label: "Aksi",
+    key: "followUp", label: "Follow-up",
     render: (c) => <FollowUpButton contact={c} />,
   },
 ];
@@ -67,6 +67,7 @@ const fields: FormFieldDef[] = [
 /** Tombol Follow-up (prompt §8.7): kontakTerakhir = hari ini + status "Menunggu Balasan". */
 function FollowUpButton({ contact }: { contact: Contact }) {
   const qc = useQueryClient();
+  const toast = useToast();
   const [done, setDone] = useState(false);
   const followUp = useMutation({
     mutationFn: () =>
@@ -79,6 +80,7 @@ function FollowUpButton({ contact }: { contact: Contact }) {
       setDone(true);
       setTimeout(() => setDone(false), 2500);
     },
+    onError: () => toast(`Gagal menandai follow-up ${contact.nama}. Coba lagi.`, "error"),
   });
   return (
     <button
@@ -89,7 +91,7 @@ function FollowUpButton({ contact }: { contact: Contact }) {
         done ? "bg-success-soft text-success-text" : "bg-accent-soft text-accent-text hover:shadow-soft-md"
       }`}
     >
-      {followUp.isPending ? "Mengirim…" : done ? "✓ Terkirim" : "Follow-up"}
+      {followUp.isPending ? "Menyimpan…" : done ? "✓ Tercatat" : "Follow-up"}
     </button>
   );
 }
@@ -97,7 +99,7 @@ function FollowUpButton({ contact }: { contact: Contact }) {
 export function ContactsPage() {
   return (
     <div className="flex flex-col gap-gap">
-      <p className="text-[13px] text-text-muted">Mayoritas kerja didapet dari koneksi, bukan dari apply dingin.</p>
+      <p className="text-[13px] text-text-muted">Banyak peluang datang dari koneksi, bukan hanya melamar tanpa kenalan.</p>
       <CrudTable<Contact>
         resource="contacts"
         queryKey="contacts"
