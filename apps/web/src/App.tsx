@@ -1,12 +1,10 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Link } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { Button } from "@/components/ui";
 
-/**
- * Halaman berat (form besar, chart) di-lazy-load per route (prompt §12:
- * Recharts dan halaman berat lazy-load). Dashboard & Tracker = eager
- * (halaman paling sering dibuka).
- */
+/** Semua halaman di-lazy-load per route agar bundle awal tetap ramping. */
+const LandingPage = lazy(() => import("@/pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const TrackerPage = lazy(() => import("@/pages/TrackerPage").then((m) => ({ default: m.TrackerPage })));
 const SetupPage = lazy(() => import("@/pages/SetupPage").then((m) => ({ default: m.SetupPage })));
@@ -19,14 +17,48 @@ const InterviewPage = lazy(() => import("@/pages/InterviewPage").then((m) => ({ 
 const InterviewPracticePage = lazy(() => import("@/pages/InterviewPage").then((m) => ({ default: m.InterviewPracticePage })));
 const SalaryPage = lazy(() => import("@/pages/SalaryPage").then((m) => ({ default: m.SalaryPage })));
 const OffersPage = lazy(() => import("@/pages/OffersPage").then((m) => ({ default: m.OffersPage })));
-const ComponentsPage = lazy(() => import("@/pages/dev/ComponentsPage").then((m) => ({ default: m.ComponentsPage })));
 const AuthPage = lazy(() => import("@/pages/AuthPage").then((m) => ({ default: m.AuthPage })));
+// Katalog komponen hanya untuk pengembangan: di build produksi route dan
+// chunk-nya dibuang Vite, tidak bisa dibuka pengguna.
+const ComponentsPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/dev/ComponentsPage").then((m) => ({ default: m.ComponentsPage })))
+  : null;
 
 function RouteFallback() {
   return (
-    <div className="flex flex-col gap-gap" aria-busy="true">
-      <div className="h-32 animate-pulse rounded-lg bg-surface shadow-clay-md" />
-      <div className="h-64 animate-pulse rounded-lg bg-surface shadow-clay-md" />
+    <div className="flex flex-col gap-gap" role="status" aria-busy="true" aria-label="Memuat halaman">
+      <div className="soft-card h-32 animate-pulse" />
+      <div className="soft-card h-64 animate-pulse" />
+    </div>
+  );
+}
+
+/** Skeleton halaman publik: terpusat dan berpadding seperti halaman tujuannya. */
+function PublicFallback() {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col justify-center gap-gap px-5 py-10" role="status" aria-busy="true" aria-label="Memuat halaman">
+      <div className="soft-card h-16 animate-pulse" />
+      <div className="soft-card h-72 animate-pulse" />
+    </div>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <div className="soft-card mx-auto flex max-w-lg flex-col items-center gap-3 px-6 py-14 text-center">
+      <p className="text-[13px] font-bold text-accent-text">404</p>
+      <h2 className="text-2xl font-extrabold">Halaman tidak ditemukan</h2>
+      <p className="max-w-sm text-sm text-text-secondary">
+        Alamat yang kamu buka tidak ada. Mungkin tautannya sudah berubah atau ada salah ketik.
+      </p>
+      <div className="mt-2 flex flex-wrap justify-center gap-3">
+        <Link to="/dashboard">
+          <Button size="sm">Ke Dashboard</Button>
+        </Link>
+        <Link to="/">
+          <Button size="sm" variant="ghost">Ke Beranda</Button>
+        </Link>
+      </div>
     </div>
   );
 }
@@ -34,10 +66,11 @@ function RouteFallback() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Suspense fallback={<RouteFallback />}><AuthPage mode="login" /></Suspense>} />
-      <Route path="/register" element={<Suspense fallback={<RouteFallback />}><AuthPage mode="register" /></Suspense>} />
+      <Route path="/" element={<Suspense fallback={<PublicFallback />}><LandingPage /></Suspense>} />
+      <Route path="/login" element={<Suspense fallback={<PublicFallback />}><AuthPage mode="login" /></Suspense>} />
+      <Route path="/register" element={<Suspense fallback={<PublicFallback />}><AuthPage mode="register" /></Suspense>} />
       <Route element={<Layout />}>
-        <Route path="/" element={<Suspense fallback={<RouteFallback />}><DashboardPage /></Suspense>} />
+        <Route path="/dashboard" element={<Suspense fallback={<RouteFallback />}><DashboardPage /></Suspense>} />
         <Route path="/panduan" element={<Suspense fallback={<RouteFallback />}><PanduanPage /></Suspense>} />
         <Route path="/setup" element={<Suspense fallback={<RouteFallback />}><SetupPage /></Suspense>} />
         <Route path="/portal" element={<Suspense fallback={<RouteFallback />}><PortalPage /></Suspense>} />
@@ -49,8 +82,10 @@ export default function App() {
         <Route path="/interview/latihan" element={<Suspense fallback={<RouteFallback />}><InterviewPracticePage /></Suspense>} />
         <Route path="/gaji" element={<Suspense fallback={<RouteFallback />}><SalaryPage /></Suspense>} />
         <Route path="/offer" element={<Suspense fallback={<RouteFallback />}><OffersPage /></Suspense>} />
-        <Route path="/dev/components" element={<Suspense fallback={<RouteFallback />}><ComponentsPage /></Suspense>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {ComponentsPage && (
+          <Route path="/dev/components" element={<Suspense fallback={<RouteFallback />}><ComponentsPage /></Suspense>} />
+        )}
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

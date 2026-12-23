@@ -41,7 +41,7 @@ export function DocumentsPage() {
       columns={columns}
       formFields={fields}
       emptyTitle="Belum ada dokumen"
-      emptyDesc="Rapihin berkas sebelum dibutuhkan: CV, portfolio, transkrip, semua di satu tempat."
+      emptyDesc="Siapkan berkas sebelum dibutuhkan: CV, portfolio, transkrip, semua di satu tempat."
       searchPlaceholder="Cari dokumen…"
     />
   );

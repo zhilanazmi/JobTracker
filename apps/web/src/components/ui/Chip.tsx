@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Compact outlined label; active state uses the blue accent. */
+/** Label pill lembut; state aktif memakai lime-soft seperti FinFlow. */
 export function Chip({
   children,
   active = false,
@@ -12,9 +12,9 @@ export function Chip({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border-2 border-text-primary px-3.5 py-1.5 text-[13px] font-bold shadow-clay-sm transition-shadow ${
-        active ? "bg-accent-soft text-accent-text" : "bg-surface text-text-secondary"
-      } ${interactive && !active ? "group-hover:shadow-clay-md group-hover:text-text-primary" : ""}`}
+      className={`inline-flex ${interactive ? "min-h-11" : "min-h-9"} items-center rounded-pill border border-line px-3.5 py-1.5 text-[13px] font-bold transition-colors ${
+        active ? "bg-lime-soft text-accent-text" : "bg-surface text-text-secondary"
+      } ${interactive && !active ? "group-hover:bg-surface-sunken group-hover:text-text-primary" : ""}`}
     >
       {children}
     </span>
