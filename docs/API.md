@@ -7,7 +7,7 @@ Format error konsisten: `{ "error": { "code": "...", "message": "...", "fields?"
 ## Auth
 | Endpoint | Body | Keterangan |
 |---|---|---|
-| `POST /api/auth/register` | `{email, password, nama}` | Rate limit 10/menit. Seed otomatis: option_lists, 21 portal, data contoh `isSample` |
+| `POST /api/auth/register` | `{email, password, nama}` | Rate limit 10/menit. Seed otomatis: option_lists lengkap + 1 data contoh `isSample` per kategori |
 | `POST /api/auth/login` | `{email, password}` | Rate limit 10/menit |
 | `POST /api/auth/refresh` | — | Rotasi refresh token |
 | `POST /api/auth/logout` | — | Hapus refresh token + cookie |
