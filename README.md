@@ -18,12 +18,14 @@ GRANT ALL PRIVILEGES ON *.* TO 'jam'@'localhost';   -- butuh global utk shadow D
 FLUSH PRIVILEGES;
 
 # 2. Install & migrasi
-pnpm i
+pnpm i                # postinstall apps/api menjalankan prisma generate
 pnpm db:migrate        # prisma migrate dev (apps/api)
 
 # 3. Jalankan
 pnpm dev               # API :3000 + Web :5173 (proxy /api)
 ```
+
+Pindah ke branch yang mengubah `schema.prisma` di clone yang sudah terinstall? Jalankan `pnpm i` lagi agar Prisma client di-generate ulang mengikuti skema branch itu, lalu terapkan migrasinya dengan `pnpm --filter @jam/api db:deploy`. Kalau API error `Unknown argument` untuk field yang jelas ada di skema, client-nya basi: jalankan `pnpm --filter @jam/api db:generate`, lalu restart API.
 
 Variabel lingkungan API (di `apps/api/.env` untuk lokal, di environment server untuk produksi):
 
