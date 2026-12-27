@@ -373,6 +373,12 @@ export function LandingPage() {
           >
             {loggedIn ? "Dashboard" : "Masuk"} <ArrowRight size={15} aria-hidden />
           </Link>
+          <Link to="/privacy" className="inline-flex min-h-11 items-center rounded-pill px-3 font-bold hover:bg-surface hover:text-text-primary">
+            Privasi
+          </Link>
+          <Link to="/terms" className="inline-flex min-h-11 items-center rounded-pill px-3 font-bold hover:bg-surface hover:text-text-primary">
+            Ketentuan
+          </Link>
         </nav>
       </footer>
     </main>

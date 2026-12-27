@@ -223,6 +223,17 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
               <GoogleMark />
               Lanjut dengan Google
             </a>
+            <p className="text-center text-[13px] leading-relaxed text-text-muted">
+              Dengan melanjutkan, kamu menyetujui{" "}
+              <Link to="/terms" className="inline-flex min-h-11 items-center font-semibold text-accent-text hover:underline">
+                Ketentuan Layanan
+              </Link>{" "}
+              dan{" "}
+              <Link to="/privacy" className="inline-flex min-h-11 items-center font-semibold text-accent-text hover:underline">
+                Kebijakan Privasi
+              </Link>
+              .
+            </p>
             <p className="text-center text-[13px] text-text-muted">
               <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-accent-text hover:underline">
                 Kembali ke beranda

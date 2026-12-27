@@ -18,6 +18,8 @@ const InterviewPracticePage = lazy(() => import("@/pages/InterviewPage").then((m
 const SalaryPage = lazy(() => import("@/pages/SalaryPage").then((m) => ({ default: m.SalaryPage })));
 const OffersPage = lazy(() => import("@/pages/OffersPage").then((m) => ({ default: m.OffersPage })));
 const AuthPage = lazy(() => import("@/pages/AuthPage").then((m) => ({ default: m.AuthPage })));
+const PrivacyPage = lazy(() => import("@/pages/LegalPage").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("@/pages/LegalPage").then((m) => ({ default: m.TermsPage })));
 // Katalog komponen hanya untuk pengembangan: di build produksi route dan
 // chunk-nya dibuang Vite, tidak bisa dibuka pengguna.
 const ComponentsPage = import.meta.env.DEV
@@ -69,6 +71,8 @@ export default function App() {
       <Route path="/" element={<Suspense fallback={<PublicFallback />}><LandingPage /></Suspense>} />
       <Route path="/login" element={<Suspense fallback={<PublicFallback />}><AuthPage mode="login" /></Suspense>} />
       <Route path="/register" element={<Suspense fallback={<PublicFallback />}><AuthPage mode="register" /></Suspense>} />
+      <Route path="/privacy" element={<Suspense fallback={<PublicFallback />}><PrivacyPage /></Suspense>} />
+      <Route path="/terms" element={<Suspense fallback={<PublicFallback />}><TermsPage /></Suspense>} />
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<Suspense fallback={<RouteFallback />}><DashboardPage /></Suspense>} />
         <Route path="/panduan" element={<Suspense fallback={<RouteFallback />}><PanduanPage /></Suspense>} />
