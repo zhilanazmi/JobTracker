@@ -29,18 +29,11 @@ Pindah ke branch yang mengubah `schema.prisma` di clone yang sudah terinstall? J
 
 Variabel lingkungan API (di `apps/api/.env` untuk lokal, di environment server untuk produksi):
 
-```bash
-DATABASE_URL="mysql://jam:jampass@localhost:3306/jam"
-JWT_SECRET="ganti-dengan-rahasia-acak-panjang"
-WEB_ORIGIN="http://localhost:5173"
-
-# Login dengan Google (opsional; tanpa ini tombolnya menampilkan pesan belum aktif).
-# Redirect URI harus persis sama dengan yang didaftarkan di Google Cloud Console
-# untuk lingkungan tersebut (lokal lewat proxy Vite, produksi domain publik).
-GOOGLE_CLIENT_ID=""
-GOOGLE_CLIENT_SECRET=""
-GOOGLE_REDIRECT_URI="http://localhost:5173/api/auth/google/callback"
-```
+- `DATABASE_URL`: koneksi MySQL, contohnya `mysql://jam:jampass@localhost:3306/jam`.
+- `JWT_SECRET`: rahasia acak yang panjang, jangan pakai contoh dari mana pun.
+- `WEB_ORIGIN`: origin web, lokal `http://localhost:5173`.
+- `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`: dari Google Cloud Console. Login Google opsional; tanpa keduanya tombolnya menampilkan pesan belum aktif.
+- `GOOGLE_REDIRECT_URI`: harus persis sama dengan yang didaftarkan di Google Cloud Console untuk lingkungan tersebut, lokal `http://localhost:5173/api/auth/google/callback` (lewat proxy Vite), produksi `https://jobtracker.zhillanazmi.id/api/auth/google/callback`.
 
 Buka `http://localhost:5173`, **Register** akun baru — data contoh otomatis terisi (21 portal, 16 lamaran, dokumen, kontak, dst.) dengan tanggal relatif terhadap hari ini.
 
