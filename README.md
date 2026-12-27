@@ -18,12 +18,22 @@ GRANT ALL PRIVILEGES ON *.* TO 'jam'@'localhost';   -- butuh global utk shadow D
 FLUSH PRIVILEGES;
 
 # 2. Install & migrasi
-pnpm i
+pnpm i                # postinstall apps/api menjalankan prisma generate
 pnpm db:migrate        # prisma migrate dev (apps/api)
 
 # 3. Jalankan
 pnpm dev               # API :3000 + Web :5173 (proxy /api)
 ```
+
+Pindah ke branch yang mengubah `schema.prisma` di clone yang sudah terinstall? Jalankan `pnpm i` lagi agar Prisma client di-generate ulang mengikuti skema branch itu, lalu terapkan migrasinya dengan `pnpm --filter @jam/api db:deploy`. Kalau API error `Unknown argument` untuk field yang jelas ada di skema, client-nya basi: jalankan `pnpm --filter @jam/api db:generate`, lalu restart API.
+
+Variabel lingkungan API (di `apps/api/.env` untuk lokal, di environment server untuk produksi):
+
+- `DATABASE_URL`: koneksi MySQL, contohnya `mysql://jam:jampass@localhost:3306/jam`.
+- `JWT_SECRET`: rahasia acak yang panjang, jangan pakai contoh dari mana pun.
+- `WEB_ORIGIN`: origin web, lokal `http://localhost:5173`.
+- `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`: dari Google Cloud Console. Login Google opsional; tanpa keduanya tombolnya menampilkan pesan belum aktif.
+- `GOOGLE_REDIRECT_URI`: harus persis sama dengan yang didaftarkan di Google Cloud Console untuk lingkungan tersebut, lokal `http://localhost:5173/api/auth/google/callback` (lewat proxy Vite), produksi `https://jobtracker.zhillanazmi.id/api/auth/google/callback`.
 
 Buka `http://localhost:5173`, **Register** akun baru — data contoh otomatis terisi (21 portal, 16 lamaran, dokumen, kontak, dst.) dengan tanggal relatif terhadap hari ini.
 

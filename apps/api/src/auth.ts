@@ -126,7 +126,8 @@ export async function handleLogin(c: Context): Promise<Response> {
   const user = await root.user.findUnique({ where: { email } });
   // Pesan sama untuk email salah / password salah — tidak bocorkan keberadaan akun.
   const invalid = c.json({ error: { code: "INVALID_CREDENTIALS", message: "Email atau password salah" } }, 401);
-  if (!user) return invalid;
+  // Akun khusus Google tidak punya password: jawaban generik yang sama.
+  if (!user || !user.passwordHash) return invalid;
 
   const ok = await verify(user.passwordHash, password, ARGON2_OPTS).catch(() => false);
   if (!ok) return invalid;
