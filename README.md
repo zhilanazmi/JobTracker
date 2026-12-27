@@ -25,6 +25,21 @@ pnpm db:migrate        # prisma migrate dev (apps/api)
 pnpm dev               # API :3000 + Web :5173 (proxy /api)
 ```
 
+Variabel lingkungan API (di `apps/api/.env` untuk lokal, di environment server untuk produksi):
+
+```bash
+DATABASE_URL="mysql://jam:jampass@localhost:3306/jam"
+JWT_SECRET="ganti-dengan-rahasia-acak-panjang"
+WEB_ORIGIN="http://localhost:5173"
+
+# Login dengan Google (opsional; tanpa ini tombolnya menampilkan pesan belum aktif).
+# Redirect URI harus persis sama dengan yang didaftarkan di Google Cloud Console
+# untuk lingkungan tersebut (lokal lewat proxy Vite, produksi domain publik).
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+GOOGLE_REDIRECT_URI="http://localhost:5173/api/auth/google/callback"
+```
+
 Buka `http://localhost:5173`, **Register** akun baru — data contoh otomatis terisi (21 portal, 16 lamaran, dokumen, kontak, dst.) dengan tanggal relatif terhadap hari ini.
 
 ## Struktur

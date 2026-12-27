@@ -16,7 +16,8 @@ datasource db {
 model User {
   id            BigInt              @id @default(autoincrement())
   email         String              @unique @db.VarChar(255)
-  passwordHash  String              @db.VarChar(255) @map("password_hash")
+  passwordHash  String?             @db.VarChar(255) @map("password_hash")
+  googleId      String?             @unique @db.VarChar(255) @map("google_id")
   createdAt     DateTime            @default(now()) @map("created_at")
   updatedAt     DateTime            @updatedAt @map("updated_at")
   refreshTokens RefreshToken[]

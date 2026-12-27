@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Eye, EyeOff } from "lucide-react";
@@ -14,6 +14,29 @@ import { api, ApiError } from "@/lib/api";
  */
 type FieldErrors = { nama?: string; email?: string; password?: string };
 
+/** Pesan untuk kode ?error= dari redirect callback Google di backend. */
+const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
+  google_cancelled: "Login dengan Google dibatalkan. Kamu bisa coba lagi atau masuk pakai email.",
+  google_not_configured: "Login dengan Google belum aktif. Masuk pakai email dulu, ya.",
+  google_failed: "Login dengan Google gagal. Coba lagi sebentar, atau masuk pakai email.",
+};
+
+function googleErrorMessage(code: string | null): string | null {
+  return code ? (GOOGLE_ERROR_MESSAGES[code] ?? null) : null;
+}
+
+/** Logo G resmi Google (multicolor), dekoratif di samping label tombol. */
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+      <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+      <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+      <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+    </svg>
+  );
+}
+
 export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) {
   const location = useLocation();
   const mode = location.pathname === "/register" ? "register" : location.pathname === "/login" ? "login" : initialMode;
@@ -25,24 +48,35 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
   const [password, setPassword] = useState("");
   const [nama, setNama] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => googleErrorMessage(params.get("error")));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const prevMode = useRef(mode);
 
   useEffect(() => {
     document.title = `${mode === "login" ? "Masuk" : "Daftar"} · Job Application Manager`;
-    setError(null);
+    // Error Google dari URL tetap tampil saat halaman pertama dibuka;
+    // baru dibersihkan saat pengguna pindah tab Masuk/Daftar.
+    if (prevMode.current !== mode) {
+      prevMode.current = mode;
+      setError(null);
+    }
     setFieldErrors({});
     setShowPassword(false);
   }, [mode]);
 
-  const destination = () => {
+  const validFrom = () => {
     const from = params.get("from");
     // Hanya path internal, bukan URL luar atau halaman auth itu sendiri.
     if (from && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/login") && !from.startsWith("/register")) {
       return from;
     }
-    return "/dashboard";
+    return null;
   };
+
+  const destination = () => validFrom() ?? "/dashboard";
+
+  const from = validFrom();
+  const googleHref = `/api/auth/google${from ? `?from=${encodeURIComponent(from)}` : ""}`;
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -175,6 +209,20 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
             <Button type="submit" size="lg" loading={submit.isPending}>
               {mode === "login" ? "Masuk" : "Daftar"}
             </Button>
+
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-line" />
+              <span className="text-[13px] font-semibold text-text-muted">atau</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+
+            <a
+              href={googleHref}
+              className="soft-button inline-flex h-13 min-h-11 items-center justify-center gap-2.5 bg-surface px-8 text-[15px] font-bold text-text-primary transition-colors hover:bg-surface-sunken focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-2"
+            >
+              <GoogleMark />
+              Lanjut dengan Google
+            </a>
             <p className="text-center text-[13px] text-text-muted">
               <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-accent-text hover:underline">
                 Kembali ke beranda

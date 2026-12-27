@@ -3,6 +3,7 @@ import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { requireAuth, handleRegister, handleLogin, handleRefresh, handleLogout } from "./auth";
+import { handleGoogleStart, handleGoogleCallback } from "./google-auth";
 import { dashboardRoutes } from "./routes/dashboard";
 import { applicationRoutes } from "./routes/applications";
 import { registerResources } from "./routes/resources";
@@ -70,6 +71,8 @@ app.onError((err, c) => {
 // Auth
 app.post("/api/auth/register", rateLimit(10, 60_000), handleRegister);
 app.post("/api/auth/login", rateLimit(10, 60_000), handleLogin);
+app.get("/api/auth/google", rateLimit(10, 60_000), handleGoogleStart);
+app.get("/api/auth/google/callback", rateLimit(10, 60_000), handleGoogleCallback);
 app.post("/api/auth/refresh", handleRefresh);
 app.post("/api/auth/logout", handleLogout);
 app.get("/api/health", (c) => c.json({ ok: true }));
