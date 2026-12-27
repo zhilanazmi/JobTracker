@@ -322,8 +322,8 @@ export async function handleGoogleCallback(c: Context): Promise<Response> {
           profile: { create: { nama: googleDisplayName(claims.name, claims.email) } },
         },
       });
-      // Sama seperti register: hanya konfigurasi status/prioritas.
-      await seedUserData(user.id, false);
+      // Sama seperti register: konfigurasi + 1 data contoh per kategori.
+      await seedUserData(user.id);
       userId = user.id;
     } else {
       return loginErrorRedirect(c, GOOGLE_ERRORS.failed, destination);

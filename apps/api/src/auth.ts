@@ -110,8 +110,8 @@ export async function handleRegister(c: Context): Promise<Response> {
     data: { email, passwordHash, profile: { create: { nama } } },
   });
 
-  // Seed hanya konfigurasi status/prioritas; akun baru mulai tanpa lamaran contoh.
-  await seedUserData(user.id, false);
+  // Seed konfigurasi status/prioritas + 1 data contoh per kategori.
+  await seedUserData(user.id);
 
   await issueTokens(c, user.id);
   return c.json({ id: user.id.toString(), email: user.email }, 201);

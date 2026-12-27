@@ -35,7 +35,7 @@ Variabel lingkungan API (di `apps/api/.env` untuk lokal, di environment server u
 - `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`: dari Google Cloud Console. Login Google opsional; tanpa keduanya tombolnya menampilkan pesan belum aktif.
 - `GOOGLE_REDIRECT_URI`: harus persis sama dengan yang didaftarkan di Google Cloud Console untuk lingkungan tersebut, lokal `http://localhost:5173/api/auth/google/callback` (lewat proxy Vite), produksi `https://jobtracker.zhillanazmi.id/api/auth/google/callback`.
 
-Buka `http://localhost:5173`, **Register** akun baru — data contoh otomatis terisi (21 portal, 16 lamaran, dokumen, kontak, dst.) dengan tanggal relatif terhadap hari ini.
+Buka `http://localhost:5173`, **Register** akun baru — data contoh otomatis terisi (1 per kategori: portal, lamaran, dokumen, kontak, dst.) dengan tanggal relatif terhadap hari ini.
 
 ## Struktur
 

@@ -20,6 +20,20 @@ const queryClient = new QueryClient({
 /* Tema awal diterapkan inline script di index.html sebelum render pertama,
    jadi tidak ada kilatan terang untuk pengguna mode gelap. */
 
+// Setelah deploy baru, tab lama masih memegang index.html lama dan chunk
+// lazy per halaman (mis. Portal Job) bisa 404 karena nama hash-nya berubah.
+// Tanpa penanganan, dynamic import gagal dan halaman tidak pernah terbuka
+// sampai refresh manual. Muat ulang sekali untuk mengambil index terbaru;
+// guard waktu mencegah reload berulang kalau chunk memang rusak.
+window.addEventListener("vite:preloadError", (event) => {
+  const KEY = "chunk-reload-at";
+  const last = Number(sessionStorage.getItem(KEY) ?? 0);
+  if (Date.now() - last < 10_000) return;
+  sessionStorage.setItem(KEY, String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
