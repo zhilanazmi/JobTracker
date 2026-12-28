@@ -66,3 +66,5 @@ Detail perilaku: lihat `CLAUDE.md` dan `docs/PRD.md`.
 ## Statistik pengunjung (production)
 
 Production memakai Cloudflare Web Analytics dengan automatic setup, jadi tidak ada token atau snippet beacon di kode. Statistiknya dilihat di dashboard Cloudflare, menu **Analytics & Logs > Web Analytics**. Automatic setup harus tetap aktif agar beacon disisipkan Cloudflare; CSP web (meta di `apps/web/index.html` dan header Nginx) mengizinkan `https://static.cloudflareinsights.com` di `script-src` dan `https://cloudflareinsights.com` di `connect-src` khusus untuk beacon itu. Statistiknya agregat dan tanpa cookie, seperti dijelaskan di halaman Privasi.
+
+Selain itu production memakai Umami self-host di `analytics.zhillanazmi.id` untuk statistik sumber kunjungan yang presisi (referrer dan UTM, misalnya LinkedIn vs Instagram), tanpa cookie dan datanya di server sendiri. Tracker web hanya dimuat kalau `VITE_UMAMI_WEBSITE_ID` diset saat build; ID-nya publik dan didapat dari dashboard Umami setelah website ditambahkan. Panduan lengkapnya di `docs/DEPLOY-UMAMI.md`.
