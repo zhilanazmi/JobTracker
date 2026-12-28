@@ -58,7 +58,7 @@ const privacySections: Section[] = [
     heading: "Cookie, sesi masuk, dan statistik pengunjung",
     paragraphs: [
       "Setelah masuk, aplikasi memasang dua cookie sesi bersifat httpOnly, artinya tidak bisa dibaca oleh JavaScript di browser. Cookie akses berlaku 15 menit dan cookie penyegar berlaku 30 hari. Di server, token penyegar hanya disimpan dalam bentuk hash SHA-256 dan diganti setiap kali dipakai. Cookie ini hanya untuk menjaga kamu tetap masuk, bukan untuk iklan atau pelacakan.",
-      "Untuk statistik pengunjung, aplikasi memakai Cloudflare Web Analytics. Alat ini mencatat data agregat seperti halaman yang dibuka, sumber kunjungan, negara, serta jenis perangkat dan browser. Cloudflare Web Analytics tidak memasang cookie, tidak memakai fingerprinting, dan datanya tidak dipakai untuk iklan. Statistik ini tidak bisa dipakai untuk mengenali siapa pengunjungnya secara perorangan.",
+      "Untuk statistik pengunjung, aplikasi memakai dua alat: Cloudflare Web Analytics dan Umami yang di-host sendiri di server pengelola. Keduanya mencatat data agregat seperti halaman yang dibuka, sumber kunjungan (situs asal dan tanda kampanye UTM pada tautan, misalnya dari LinkedIn atau Instagram), negara, serta jenis perangkat dan browser. Keduanya tidak memasang cookie, tidak memakai fingerprinting, dan datanya tidak dipakai untuk iklan atau dijual. Data Umami tersimpan di server pengelola sendiri, bukan di pihak ketiga. Statistik ini tidak bisa dipakai untuk mengenali siapa pengunjungnya secara perorangan.",
     ],
   },
   {
@@ -76,7 +76,7 @@ const privacySections: Section[] = [
   {
     heading: "Berbagi data ke pihak lain",
     paragraphs: [
-      "Datamu tidak dijual dan tidak dipakai untuk iklan. Data hanya melewati pihak yang memang diperlukan agar layanan berjalan: penyedia server dan database tempat aplikasi ini dihosting, Google saat kamu memilih masuk dengan Google, dan Cloudflare untuk statistik pengunjung agregat seperti dijelaskan di atas. Tautan eksternal yang kamu simpan sendiri, misalnya tautan lowongan atau dokumen, adalah tanggung jawabmu; membuka tautan itu berarti kamu masuk ke layanan pihak lain dengan kebijakan mereka sendiri.",
+      "Datamu tidak dijual dan tidak dipakai untuk iklan. Data hanya melewati pihak yang memang diperlukan agar layanan berjalan: penyedia server dan database tempat aplikasi ini dihosting, Google saat kamu memilih masuk dengan Google, dan Cloudflare untuk statistik pengunjung agregat seperti dijelaskan di atas; statistik Umami tersimpan di server pengelola sendiri. Tautan eksternal yang kamu simpan sendiri, misalnya tautan lowongan atau dokumen, adalah tanggung jawabmu; membuka tautan itu berarti kamu masuk ke layanan pihak lain dengan kebijakan mereka sendiri.",
     ],
   },
   {
