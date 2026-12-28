@@ -30,7 +30,9 @@ profileRoutes.get("/", async (c) => {
 
 profileRoutes.patch("/", async (c) => {
   const body = await c.req.json();
-  // offerWeights divalidasi terpisah (total harus 100).
+  // offerWeights divalidasi terpisah (total harus 100) dan yang disimpan
+  // adalah hasil parse, bukan JSON mentah dari klien.
+  let offerWeights: unknown;
   if (body.offerWeights !== undefined) {
     const w = offerWeightsSchema.safeParse(body.offerWeights);
     if (!w.success) {
@@ -39,6 +41,15 @@ profileRoutes.patch("/", async (c) => {
         400,
       );
     }
+    offerWeights = w.data;
+  }
+  let onboardingSteps: string[] | undefined;
+  if (body.onboardingSteps !== undefined) {
+    const steps = z.array(z.string().max(50)).max(6).safeParse(body.onboardingSteps);
+    if (!steps.success) {
+      return c.json({ error: { code: "VALIDATION", message: "onboardingSteps tidak valid" } }, 400);
+    }
+    onboardingSteps = steps.data;
   }
   const parsed = profileSchema.partial().safeParse(body);
   if (!parsed.success) {
@@ -62,8 +73,8 @@ profileRoutes.patch("/", async (c) => {
     if (d[key] !== undefined) data[key] = d[key] ?? null;
   }
   if (d.targetDapatKerja !== undefined) data.targetDapatKerja = d.targetDapatKerja ? new Date(d.targetDapatKerja) : null;
-  if (body.offerWeights !== undefined) data.offerWeights = body.offerWeights;
-  if (body.onboardingSteps !== undefined) data.onboardingSteps = body.onboardingSteps;
+  if (offerWeights !== undefined) data.offerWeights = offerWeights;
+  if (onboardingSteps !== undefined) data.onboardingSteps = onboardingSteps;
 
   const profile = await db.profile.update({ where: { id: existing.id }, data });
   return c.json({ ok: true, offerWeights: profile.offerWeights });
@@ -72,7 +83,7 @@ profileRoutes.patch("/", async (c) => {
 /** 6 checkbox Panduan tersimpan di profiles.onboardingSteps (prompt §8.2). */
 profileRoutes.patch("/onboarding", async (c) => {
   const body = await c.req.json();
-  const steps = z.array(z.string()).max(6).safeParse(body.steps);
+  const steps = z.array(z.string().max(50)).max(6).safeParse(body.steps);
   if (!steps.success) {
     return c.json({ error: { code: "VALIDATION", message: "steps harus array string" } }, 400);
   }
