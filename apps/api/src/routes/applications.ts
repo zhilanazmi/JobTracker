@@ -44,8 +44,8 @@ applicationRoutes.get("/", async (c) => {
   const portalId = c.req.query("portalId");
   const mode = c.req.query("mode");
   const filter = c.req.query("filter");
-  const page = Math.max(1, Number(c.req.query("page") ?? 1));
-  const take = Math.min(100, Math.max(1, Number(c.req.query("take") ?? 50)));
+  const page = Math.max(1, Math.floor(Number(c.req.query("page"))) || 1);
+  const take = Math.min(100, Math.max(1, Math.floor(Number(c.req.query("take"))) || 50));
 
   const where: Record<string, unknown> = { deletedAt: null };
   if (q) {
@@ -105,6 +105,16 @@ applicationRoutes.post("/", async (c) => {
     );
   }
   const d = parsed.data;
+  // Referensi portal harus milik user sendiri, bukan sekadar ada di DB.
+  if (d.portalId) {
+    const portal = await db.jobPortal.findFirst({
+      where: { id: BigInt(d.portalId) },
+      select: { id: true },
+    });
+    if (!portal) {
+      return c.json({ error: { code: "VALIDATION", message: "Portal tidak ditemukan" } }, 400);
+    }
+  }
   const app = await db.jobApplication.create({
     data: {
       tglApply: d.tglApply ? new Date(d.tglApply) : null,
@@ -159,7 +169,18 @@ applicationRoutes.patch("/:id", async (c) => {
   for (const key of ["estGajiBawah", "estGajiAtas"] as const) {
     if (d[key] !== undefined) data[key] = d[key] ?? null;
   }
-  if (d.portalId !== undefined) data.portalId = d.portalId ? BigInt(d.portalId) : null;
+  if (d.portalId !== undefined) {
+    if (d.portalId) {
+      const portal = await db.jobPortal.findFirst({
+        where: { id: BigInt(d.portalId) },
+        select: { id: true },
+      });
+      if (!portal) {
+        return c.json({ error: { code: "VALIDATION", message: "Portal tidak ditemukan" } }, 400);
+      }
+    }
+    data.portalId = d.portalId ? BigInt(d.portalId) : null;
+  }
 
   // Perubahan status TIDAK di sini — harus lewat /status (prompt §5).
   const app = await db.jobApplication.update({ where: { id: existing.id }, data });

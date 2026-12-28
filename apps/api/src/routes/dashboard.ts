@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { db } from "../db";
+import { db, currentUserId } from "../db";
 import {
   dashboardMetrics,
   funnel,
@@ -25,7 +25,12 @@ dashboardRoutes.get("/", async (c) => {
       where: { deletedAt: null },
       select: { id: true, status: true, statusChangedAt: true, deadline: true, tglApply: true, tglInterview: true },
     }),
-    db.applicationStatusLog.findMany({ select: { jobApplicationId: true, statusBaru: true } }),
+    // Log tidak punya kolom userId: wajib di-scope lewat relasi lamaran
+    // milik user, jangan pernah memuat log semua user.
+    db.applicationStatusLog.findMany({
+      where: { application: { userId: currentUserId() } },
+      select: { jobApplicationId: true, statusBaru: true },
+    }),
     db.contact.findMany({
       where: { deletedAt: null },
       select: { statusFollowUp: true, kontakTerakhir: true },

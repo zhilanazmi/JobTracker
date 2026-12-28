@@ -1,28 +1,47 @@
 import { z } from "zod";
 
-/** Uang selalu string desimal ("9500000.00") — tidak pernah number. */
+/** Uang selalu string desimal ("9500000.00") — tidak pernah number.
+ *  Maks 13 digit bulat agar muat Decimal(15,2) di database. */
 export const moneySchema = z
   .string()
-  .regex(/^\d+(\.\d{1,2})?$/, "Format uang: angka desimal maks 2 tempat");
+  .regex(/^\d{1,13}(\.\d{1,2})?$/, "Format uang: angka desimal maks 2 tempat");
 
-/** Tanggal ISO "YYYY-MM-DD". */
-export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format: YYYY-MM-DD");
+/** Tanggal ISO "YYYY-MM-DD" yang benar-benar ada di kalender. */
+export const dateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Format: YYYY-MM-DD")
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  }, "Tanggal tidak valid");
 
-const httpUrl = z.string().regex(/^https?:\/\/\S+$/, "Link harus http(s)://");
+/** Hanya http(s), maks 500 karakter (sesuai kolom DB), tanpa karakter
+ *  yang bisa memecah atribut href. javascript:/data: ditolak di sini. */
+const httpUrl = z
+  .string()
+  .max(500)
+  .regex(/^https?:\/\/[^\s"'<>]+$/, "Link harus http(s)://");
 export const optionalHttpUrl = z.union([httpUrl, z.literal("")]).optional().nullable();
 
 export const progressSchema = z.number().int().min(0).max(100);
 export const ratingSchema = z.number().int().min(1).max(5);
 
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email()
+  .max(255);
+
 export const registerSchema = z.object({
-  email: z.string().email().max(255),
+  email: emailSchema,
   password: z.string().min(8).max(100),
   nama: z.string().min(1).max(100),
 });
 
 export const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: emailSchema,
+  password: z.string().min(1).max(100),
 });
 
 export const profileSchema = z.object({
@@ -33,7 +52,7 @@ export const profileSchema = z.object({
   ekspektasiGajiBawah: moneySchema.optional().nullable(),
   ekspektasiGajiAtas: moneySchema.optional().nullable(),
   linkedin: optionalHttpUrl,
-  email: z.string().email().optional().nullable(),
+  email: emailSchema.optional().nullable(),
   noHp: z.string().max(50).optional().nullable(),
   targetLamaranPerMinggu: z.number().int().min(1).max(200).optional(),
   targetDapatKerja: dateSchema.optional().nullable(),
@@ -43,7 +62,7 @@ export const profileSchema = z.object({
 export const optionSchema = z.object({
   tipe: z.enum(["status_lamaran", "prioritas"]),
   label: z.string().min(1).max(50),
-  urutan: z.number().int().min(1),
+  urutan: z.number().int().min(1).max(1000),
   warnaToken: z.enum(["success", "warning", "danger", "info", "neutral", "accent"]),
   isTerminal: z.boolean().optional().default(false),
 });
@@ -186,7 +205,7 @@ export const offerWeightsSchema = z
 
 export const reorderSchema = z.object({
   tipe: z.enum(["status_lamaran", "prioritas"]),
-  ids: z.array(z.number().int().positive()).min(1),
+  ids: z.array(z.number().int().positive()).min(1).max(100),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

@@ -5,6 +5,17 @@ import { NotFoundError } from "../services/applications";
 
 export const exportRoutes = new Hono();
 
+/**
+ * Escape sel CSV + cegah formula injection: sel yang diawali =, +, -,
+ * @, tab, atau CR diberi awalan apostrof agar spreadsheet tidak
+ * menjalankannya sebagai rumus.
+ */
+export function escapeCsvCell(v: unknown): string {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 /** GET /api/export/:resource?format=csv|json — streamed (prompt §7). */
 exportRoutes.get("/:resource", async (c) => {
   const resource = c.req.param("resource");
@@ -26,7 +37,11 @@ exportRoutes.get("/:resource", async (c) => {
   const def = map[resource];
   if (!def) throw new NotFoundError();
 
-  const rows: Record<string, unknown>[] = await def.model.findMany({ where: { deletedAt: null } });
+  const rows: Record<string, unknown>[] = await def.model.findMany({
+    where: { deletedAt: null },
+    take: 10_000,
+    orderBy: { id: "asc" },
+  });
   const parsed = rows.map((row) => {
     const out: Record<string, unknown> = {};
     for (const f of def.fields) {
@@ -37,16 +52,16 @@ exportRoutes.get("/:resource", async (c) => {
   });
 
   if (format === "json") {
+    c.header("Content-Type", "application/json; charset=utf-8");
+    c.header("Content-Disposition", `attachment; filename="${resource}.json"`);
     return stream(c, async (s) => {
       await s.write(JSON.stringify(parsed));
     });
   }
 
-  const esc = (v: unknown) => {
-    const s = String(v ?? "");
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const csv = [def.fields.join(","), ...parsed.map((r) => def.fields.map((f) => esc(r[f])).join(","))].join("\n");
+  const csv = [def.fields.join(","), ...parsed.map((r) => def.fields.map((f) => escapeCsvCell(r[f])).join(","))].join("\n");
+  c.header("Content-Type", "text/csv; charset=utf-8");
+  c.header("Content-Disposition", `attachment; filename="${resource}.csv"`);
   return stream(c, async (s) => {
     await s.write(csv);
   });

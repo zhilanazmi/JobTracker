@@ -170,6 +170,18 @@ server {
     root /var/www/jobtracker/apps/web/dist;
     index index.html;
 
+    # Header keamanan halaman web (API memasang headernya sendiri).
+    # add_header di location aset di bawah menimpa pewarisan, jadi
+    # header yang sama diulang di sana.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+
+    client_max_body_size 256k;
+
     location /api/ {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
@@ -188,9 +200,18 @@ server {
         try_files $uri =404;
         expires 7d;
         add_header Cache-Control "public, max-age=604800";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     }
 }
 ```
+
+Catatan Cloudflare: rate limit API membaca `CF-Connecting-IP`. Header itu hanya
+tepercaya bila origin tidak bisa diakses langsung dari internet selain lewat
+Cloudflare. Batasi port 80/443 di firewall hanya untuk rentang IP Cloudflare
+(https://www.cloudflare.com/ips/), atau aktifkan Authenticated Origin Pulls.
+Tanpa itu, penyerang yang tahu IP origin bisa memalsukan header dan melewati
+rate limit per IP.
 
 Aktifkan config dan validasi sebelum reload:
 

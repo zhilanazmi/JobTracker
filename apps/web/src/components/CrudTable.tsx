@@ -6,6 +6,7 @@ import { Button, Card, Input, Select, Textarea, Field, useToast } from "@/compon
 import { useDialog } from "@/hooks/useDialog";
 import { popVariants } from "@/lib/motion";
 import { api, ApiError } from "@/lib/api";
+import { safeHttpUrl } from "@/lib/url";
 
 /**
  * CRUD table generik untuk resource simple: daftar + pencarian + form modal
@@ -426,7 +427,8 @@ function CrudFormModal({
  */
 export function LinkCell({ url, label = "Buka" }: { url: string | null; label?: string }) {
   if (!url) return <span className="text-text-muted">-</span>;
-  if (!/^https?:\/\//.test(url)) {
+  const safeUrl = safeHttpUrl(url);
+  if (!safeUrl) {
     const href = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url) ? `mailto:${url}` : null;
     if (!href) return <span className="text-[13px] text-text-secondary">{url}</span>;
     return (
@@ -437,7 +439,7 @@ export function LinkCell({ url, label = "Buka" }: { url: string | null; label?: 
   }
   return (
     <a
-      href={url}
+      href={safeUrl}
       target="_blank"
       rel="noreferrer"
       className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-accent-text hover:underline"

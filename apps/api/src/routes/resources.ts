@@ -18,6 +18,8 @@ interface ResourceDef {
   schemaPartial: z.ZodTypeAny;
   fields: Record<string, "string" | "date" | "money" | "int" | "bigintRef" | "raw">;
   softDelete?: boolean;
+  /** Referensi FK yang harus milik user sendiri, mis. offer -> lamaran. */
+  refChecks?: { field: string; model: any }[];
   search?: string[];
   /** Kolom string exact-match yang boleh difilter via query param, mis. ?tipe=Umum. */
   filters?: string[];
@@ -27,6 +29,8 @@ function toDb(d: any, fields: ResourceDef["fields"]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(d)) {
     if (v === undefined) continue;
+    // Allowlist ketat: hanya kolom yang dideklarasikan resource ini.
+    if (!(k in fields)) continue;
     const kind = fields[k];
     if (kind === "date") out[k] = v ? new Date(v as string) : null;
     else if (kind === "bigintRef") out[k] = v ? BigInt(v as string) : null;
@@ -47,12 +51,25 @@ function serialize(row: any, fields: ResourceDef["fields"]): Record<string, unkn
   return out;
 }
 
+async function refCheckError(def: ResourceDef, data: any): Promise<string | null> {
+  for (const ref of def.refChecks ?? []) {
+    const value = data?.[ref.field];
+    if (value == null || value === "") continue;
+    const found = await ref.model.findFirst({
+      where: { id: BigInt(value) },
+      select: { id: true },
+    });
+    if (!found) return ref.field;
+  }
+  return null;
+}
+
 function makeResource(name: string, def: ResourceDef): Hono {
   const r = new Hono();
 
   r.get("/", async (c) => {
-    const page = Math.max(1, Number(c.req.query("page") ?? 1));
-    const take = Math.min(100, Math.max(1, Number(c.req.query("take") ?? 50)));
+    const page = Math.max(1, Math.floor(Number(c.req.query("page"))) || 1);
+    const take = Math.min(100, Math.max(1, Math.floor(Number(c.req.query("take"))) || 50));
     const q = c.req.query("q");
     const where: Record<string, unknown> = {};
     if (def.softDelete) where.deletedAt = null;
@@ -83,6 +100,10 @@ function makeResource(name: string, def: ResourceDef): Hono {
         400,
       );
     }
+    const badRef = await refCheckError(def, parsed.data);
+    if (badRef) {
+      return c.json({ error: { code: "VALIDATION", message: "Referensi tidak ditemukan" } }, 400);
+    }
     const row = await def.model.create({ data: toDb(parsed.data, def.fields) });
     return c.json(serialize(row, def.fields), 201);
   });
@@ -98,6 +119,10 @@ function makeResource(name: string, def: ResourceDef): Hono {
     }
     const existing = await def.model.findFirst({ where: { id } });
     if (!existing) throw new NotFoundError();
+    const badRef = await refCheckError(def, parsed.data);
+    if (badRef) {
+      return c.json({ error: { code: "VALIDATION", message: "Referensi tidak ditemukan" } }, 400);
+    }
     const row = await def.model.update({ where: { id }, data: toDb(parsed.data, def.fields) });
     return c.json(serialize(row, def.fields));
   });
@@ -175,5 +200,6 @@ export function registerResources(app: Hono): void {
     schemaPartial: offerSchema.partial(),
     fields: { jobApplicationId: "bigintRef", perusahaan: "string", posisi: "string", gajiPokok: "money", tunjangan: "string", thpEstimasi: "money", wlb: "int", jenjang: "int", budaya: "int", catatan: "string" },
     search: ["perusahaan"],
+    refChecks: [{ field: "jobApplicationId", model: db.jobApplication }],
   }));
 }

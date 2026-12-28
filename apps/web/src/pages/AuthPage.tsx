@@ -66,8 +66,8 @@ export function AuthPage({ mode: initialMode }: { mode: "login" | "register" }) 
 
   const validFrom = () => {
     const from = params.get("from");
-    // Hanya path internal, bukan URL luar atau halaman auth itu sendiri.
-    if (from && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/login") && !from.startsWith("/register")) {
+    // Hanya path internal: tolak //, backslash, spasi/kontrol, halaman auth.
+    if (from && /^\/[^\s\\]*$/.test(from) && !from.startsWith("//") && !/^\/(login|register)([/?#]|$)/.test(from)) {
       return from;
     }
     return null;
