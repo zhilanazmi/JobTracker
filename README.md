@@ -62,3 +62,7 @@ docs/           PRD, DESIGN_INVENTORY, DECISIONS, API, screenshots/
 Dashboard · Panduan · Setup · Portal Job · Job Tracker (tabel/kanban/drawer) · Dokumen & Drive · Kontak & Networking · Upskill · Bank Interview (+ Mode Latihan) · Riset Gaji · Perbandingan Offer
 
 Detail perilaku: lihat `CLAUDE.md` dan `docs/PRD.md`.
+
+## Statistik pengunjung (production)
+
+Production memakai Cloudflare Web Analytics dengan automatic setup, jadi tidak ada token atau snippet beacon di kode. Statistiknya dilihat di dashboard Cloudflare, menu **Analytics & Logs > Web Analytics**. Automatic setup harus tetap aktif agar beacon disisipkan Cloudflare; CSP web (meta di `apps/web/index.html` dan header Nginx) mengizinkan `https://static.cloudflareinsights.com` di `script-src` dan `https://cloudflareinsights.com` di `connect-src` khusus untuk beacon itu. Statistiknya agregat dan tanpa cookie, seperti dijelaskan di halaman Privasi.
