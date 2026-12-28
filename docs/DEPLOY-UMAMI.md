@@ -1,4 +1,4 @@
-# Deploy Umami (statistik pengunjung self-host dari source)
+# Deploy Umami (statistik pengunjung self-host dengan Docker)
 
 Umami mencatat statistik pengunjung agregat untuk `jobtracker.zhillanazmi.id`,
 terutama **sumber kunjungan**: referrer dan parameter UTM, jadi kunjungan dari
@@ -6,177 +6,215 @@ LinkedIn, Instagram, dan GitHub bisa dibedakan dengan presisi. Tanpa cookie,
 tanpa fingerprinting, data tersimpan di VPS sendiri. Cloudflare Web Analytics
 tetap jalan sebagai pembanding.
 
-Arsitektur: Umami dipasang **dari source** (clone repo resmi, build dengan
-pnpm) dan jalan sebagai service systemd `umami.service`, sama seperti API
-JobTracker. Database PostgreSQL dari apt. Dashboard di
-`https://analytics.zhillanazmi.id` lewat Nginx reverse proxy. Umami hanya
-terikat di `127.0.0.1:3001` (port 3000 sudah dipakai API JobTracker),
-PostgreSQL hanya mendengarkan di localhost bawaan apt.
+Arsitektur: Umami dan PostgreSQL jalan sebagai container Docker Compose dari
+image resmi yang sudah jadi, jadi VPS **tidak** perlu build Next.js yang rakus
+memori. Dashboard di `https://analytics.zhillanazmi.id` lewat Nginx reverse
+proxy. Umami hanya terikat di `127.0.0.1:3001` (port 3000 sudah dipakai API
+JobTracker), PostgreSQL tidak membuka port apa pun ke host.
 
-> Catatan versi: runbook ini memasang Umami **v3.5.1** (rilis terbaru per
-> 29 Desember 2026), di-pin ke tag itu supaya deploy bisa diulang persis.
-> Sejak v3 hanya PostgreSQL yang didukung (minimum v12.14; versi dari apt
-> Ubuntu saat ini jauh di atas itu), Node.js minimum 20.19 (22 LTS
-> disarankan), dan `APP_SECRET` wajib diset. Login pertama memakai akun
-> bawaan `admin` / `umami` dan sejak v3.5.0 password wajib langsung diganti
-> sebelum bisa lanjut. Umami tidak punya pendaftaran publik; user baru hanya
-> bisa dibuat admin dari dashboard.
+> Catatan versi dan memori: runbook ini memasang Umami **3.5.1** (rilis
+> terbaru per 29 Desember 2026), di-pin ke tag
+> `ghcr.io/umami-software/umami:3.5.1` supaya deploy bisa diulang persis.
+> Sejak v3 hanya PostgreSQL yang didukung (minimum v12.14; Compose resmi
+> memakai `postgres:15-alpine`), `APP_SECRET` wajib diset, dan login pertama
+> memakai akun bawaan `admin` / `umami` yang sejak v3.5.0 passwordnya wajib
+> langsung diganti. Umami tidak punya pendaftaran publik; user baru hanya bisa
+> dibuat admin dari dashboard.
 >
-> Jalankan langkah 3 sampai 6 dalam **satu sesi terminal yang sama**, karena
-> password database dibuat sebagai variabel shell dan dipakai lagi saat
-> menulis file env. Secret tidak pernah ditampilkan dan tidak masuk repo.
+> VPS target hanya punya RAM 1,9 GiB dengan swap lama yang sudah hampir
+> penuh, jadi runbook ini menambah swapfile kedua dan membatasi memori kedua
+> container (Umami 512 MB, PostgreSQL 256 MB) supaya analytics tidak pernah
+> mengganggu JobTracker. Secret dibuat di server, tidak pernah ditampilkan,
+> dan tidak masuk repo.
 
 ## 1. DNS
 
-Di dashboard Cloudflare, zone `zhillanazmi.id`, tambah record:
+Sudah dibuat: record A `analytics` di zone `zhillanazmi.id` menunjuk IP VPS
+dengan proxy Cloudflare aktif (awan oranye). Kalau suatu saat dibuat ulang:
 
 | Type | Name | Content | Proxy |
 |---|---|---|---|
 | A | `analytics` | IP VPS | Proxied (awan oranye) |
 
-## 2. Cek Node, pnpm, dan memori
+## 2. Cek pemakai memori dan tambah swap
+
+Lihat dulu proses apa yang paling banyak memakai RAM, supaya tahu kondisi
+awal sebelum menambah service:
 
 ```bash
-node -v    # harus >= 20.19, idealnya 22 LTS (sudah ada untuk JobTracker)
-pnpm -v    # /usr/bin/pnpm, sudah ada untuk JobTracker
+ps aux --sort=-%mem | head -12
 free -h
 swapon --show
 ```
 
-Build Umami (Next.js) rakus memori dan bisa gagal di VPS kecil. Kalau RAM
-di bawah 4 GB dan belum ada swap, tambah swapfile 2 GB dulu:
+Swap lama (`/swap.img`, 1,9 GiB) sudah hampir penuh, jadi tambah swapfile
+kedua sebesar 2 GB. Disk masih lega (13 GB), jadi ini aman:
 
 ```bash
-sudo fallocate -l 2G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+sudo fallocate -l 2G /swapfile2
+sudo chmod 600 /swapfile2
+sudo mkswap /swapfile2
+sudo swapon /swapfile2
+echo '/swapfile2 none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h
 ```
 
-## 3. PostgreSQL dari apt
+Baris `Swap:` sekarang harus menunjukkan total sekitar 3,9 GiB.
+
+## 3. Install Docker Engine dan Compose plugin
+
+Dari repository apt resmi Docker (bukan paket `docker.io` dari Ubuntu).
+Hapus dulu paket yang konflik kalau ada, lalu pasang:
 
 ```bash
-sudo apt update
-sudo apt install -y postgresql git
-sudo systemctl enable --now postgresql
+for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do sudo apt-get remove -y $pkg; done
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
 ```
 
-Buat user dan database Umami. Password dibuat di server dan hanya hidup di
-variabel shell sesi ini, lalu masuk ke file env di langkah 5:
+Supaya perintah `docker` bisa jalan tanpa `sudo`, masukkan user `ubuntu` ke
+grup `docker`, lalu **logout dan login lagi** (atau buka sesi SSH baru) supaya
+keanggotaan grupnya berlaku:
 
 ```bash
-DB_PASS=$(openssl rand -hex 24)
-sudo -u postgres psql -v ON_ERROR_STOP=1 \
-  -c "CREATE USER umami WITH PASSWORD '$DB_PASS';" \
-  -c "CREATE DATABASE umami OWNER umami;" \
-  -c "ALTER DATABASE umami SET timezone TO 'UTC';"
+sudo usermod -aG docker ubuntu
 ```
 
-Timezone UTC disarankan dokumentasi resmi Umami supaya timestamp konsisten.
-
-## 4. User sistem dan clone source
-
-Service jalan sebagai user sistem khusus `umami` dengan home sungguhan di
-`/opt/umami`, supaya pnpm punya tempat untuk cache/store-nya (user tanpa
-home yang bisa ditulis adalah penyebab error pnpm yang pernah terjadi pada
-`www-data`):
+Catatan keamanan: anggota grup `docker` setara root di mesin ini. Kalau tidak
+mau, lewati langkah itu dan awali semua perintah `docker` di bawah dengan
+`sudo`. Verifikasi:
 
 ```bash
-sudo useradd --system --home-dir /opt/umami --create-home --shell /usr/sbin/nologin umami
-sudo -u umami git clone --branch v3.5.1 --depth 1 https://github.com/umami-software/umami.git /opt/umami/app
+docker --version
+docker compose version
+docker run --rm hello-world
 ```
 
-## 5. File env
+## 4. Folder, secret, dan Compose
 
-Secret dibuat di server, file hanya bisa dibaca user `umami`:
+Buat folder kerja dan file `.env` berisi secret yang dibuat di server.
+`umask 077` membuat file-nya langsung hanya bisa dibaca pemiliknya:
 
 ```bash
+sudo mkdir -p /opt/umami
+sudo chown ubuntu:ubuntu /opt/umami
+cd /opt/umami
 umask 077
-sudo -u umami tee /opt/umami/app/.env > /dev/null <<EOF
-DATABASE_URL=postgresql://umami:${DB_PASS}@127.0.0.1:5432/umami
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
 APP_SECRET=$(openssl rand -hex 32)
 TWO_FACTOR_ENCRYPTION_KEY=$(openssl rand -hex 32)
-HOSTNAME=127.0.0.1
-PORT=3001
-DISABLE_TELEMETRY=1
-TRUSTED_PROXIES=loopback
 EOF
-sudo chmod 600 /opt/umami/app/.env
-unset DB_PASS
+chmod 600 .env
 ```
 
-`APP_SECRET` dan `TWO_FACTOR_ENCRYPTION_KEY` jangan diganti setelah Umami
-dipakai, supaya sesi login dan secret 2FA yang sudah ada tidak rusak.
-`TRUSTED_PROXIES=loopback` membuat Umami membaca IP pengunjung dari
-`X-Forwarded-For` yang diteruskan Nginx lokal, bukan alamat loopback-nya.
+Jangan tampilkan isi `.env` di chat atau terminal yang dibagikan, dan jangan
+ganti `APP_SECRET` / `TWO_FACTOR_ENCRYPTION_KEY` setelah Umami dipakai, supaya
+sesi login dan secret 2FA yang sudah ada tidak rusak. `POSTGRES_PASSWORD`
+juga jangan diganti sembarangan: image PostgreSQL hanya membacanya saat
+volume masih kosong.
 
-## 6. Install dan build
+Buat `docker-compose.yml`:
 
-Jalankan sebagai user `umami` dengan `HOME` menunjuk home-nya:
+```yaml
+name: umami
+
+services:
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.1
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/umami
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+      TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:?set TWO_FACTOR_ENCRYPTION_KEY in .env}
+      DISABLE_TELEMETRY: "1"
+      TRUSTED_PROXIES: private
+      TZ: UTC
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+    memswap_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - umami-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+    memswap_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  umami-db-data:
+```
+
+Hal yang sengaja diatur di file itu:
+
+- Port hanya `127.0.0.1:3001`, jadi Umami tidak bisa diakses langsung dari
+  internet; satu-satunya jalan masuk adalah Nginx. PostgreSQL tidak
+  menerbitkan port sama sekali, hanya bisa dijangkau container Umami.
+- `mem_limit` + `memswap_limit` membatasi total RAM+swap kedua container
+  (Umami 512 MB + 512 MB swap, PostgreSQL 256 MB + 256 MB swap) supaya
+  analytics tidak merebut memori JobTracker di VPS 2 GB ini.
+- `TRUSTED_PROXIES=private` membuat Umami membaca IP pengunjung asli dari
+  `X-Forwarded-For` yang diteruskan Nginx (jaringan bridge Docker termasuk
+  range privat), bukan alamat internal container.
+- Rotasi log `json-file` 10 MB × 3 file per container, supaya log tidak
+  menghabiskan disk.
+
+## 5. Jalankan dan cek
 
 ```bash
-cd /opt/umami/app
-sudo -u umami env HOME=/opt/umami pnpm install --frozen-lockfile
-sudo -u umami env HOME=/opt/umami pnpm build
+cd /opt/umami
+docker compose up -d
+docker compose ps
+docker compose logs -f umami
 ```
 
-Build pertama sekaligus membuat semua tabel database (migrasi Prisma jalan
-di dalam `pnpm build`) dan akun login bawaan `admin` / `umami`. Build ini
-yang paling lama dan paling rakus memori; kalau mati karena OOM, cek lagi
-swap di langkah 2 lalu ulangi `pnpm build`.
-
-## 7. Service systemd
-
-Buat `/etc/systemd/system/umami.service`:
-
-```ini
-[Unit]
-Description=Umami analytics
-After=network.target postgresql.service
-Wants=postgresql.service
-
-[Service]
-Type=simple
-User=umami
-Group=umami
-WorkingDirectory=/opt/umami/app
-EnvironmentFile=/opt/umami/app/.env
-Environment=HOME=/opt/umami
-Environment=NODE_ENV=production
-ExecStart=/usr/bin/pnpm run start:env
-Restart=on-failure
-RestartSec=5
-NoNewPrivileges=true
-PrivateTmp=true
-PrivateDevices=true
-ProtectSystem=strict
-ReadWritePaths=/opt/umami
-ProtectHome=true
-ProtectKernelTunables=true
-ProtectControlGroups=true
-RestrictSUIDSGID=true
-LockPersonality=true
-
-[Install]
-WantedBy=multi-user.target
-```
-
-`start:env` adalah perintah resmi Umami untuk bind ke `HOSTNAME`/`PORT`
-dari file env, jadi Umami hanya mendengarkan di `127.0.0.1:3001`.
-Aktifkan dan cek:
+Start pertama membuat semua tabel database dan akun bawaan `admin` / `umami`;
+tunggu sampai log menunjukkan Umami siap, lalu keluar dari log dengan
+`Ctrl+C` (container tetap jalan). Cek dari host:
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now umami
-systemctl status umami --no-pager
 curl -sI http://127.0.0.1:3001/ | head -1
+docker stats --no-stream
 ```
 
-`curl` harus membalas `200` atau redirect. Kalau service gagal start, lihat
-`journalctl -u umami -n 50 --no-pager`.
+`curl` harus membalas `200` atau redirect, dan `docker stats` menunjukkan
+pemakaian memori kedua container di bawah batasnya.
 
-## 8. Nginx reverse proxy
+## 6. Nginx reverse proxy
 
 Buat `/etc/nginx/sites-available/analytics`:
 
@@ -220,7 +258,7 @@ Kalau challenge Certbot gagal karena proxy Cloudflare, matikan sementara
 proxy untuk record `analytics` (awan abu-abu), jalankan Certbot, lalu
 nyalakan lagi proxynya.
 
-## 9. Login pertama dan amankan
+## 7. Login pertama dan amankan
 
 1. Buka `https://analytics.zhillanazmi.id`, login `admin` / `umami`.
 2. **Langsung ganti password** saat diminta (wajib sejak v3.5.0); pakai
@@ -230,14 +268,14 @@ nyalakan lagi proxynya.
 4. Tidak ada pendaftaran publik di Umami, jadi tidak ada yang perlu
    dimatikan; jangan buat user tambahan yang tidak perlu.
 
-## 10. Tambah website dan ambil Website ID
+## 8. Tambah website dan ambil Website ID
 
 Di dashboard Umami: **Settings > Websites > Add website**, Name bebas
 (mis. `JobTracker`), Domain `jobtracker.zhillanazmi.id`. Setelah tersimpan,
 buka **Edit** website itu dan salin **Website ID** (format UUID). ID ini
 publik, tampil di HTML untuk semua pengunjung, bukan rahasia.
 
-## 11. Pasang ID ke build web JobTracker
+## 9. Pasang ID ke build web JobTracker
 
 Merge PR ini dulu, lalu di VPS. Tracker di kode membaca
 `VITE_UMAMI_WEBSITE_ID` saat build; tanpa ID tidak ada script yang dimuat.
@@ -265,7 +303,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Tanpa izin CSP itu browser memblokir `script.js` dan kiriman datanya.
 
-## 12. Verifikasi
+## 10. Verifikasi
 
 1. Buka `https://jobtracker.zhillanazmi.id` dari browser biasa.
 2. Di dashboard Umami buka website JobTracker, menu **Realtime**: kunjunganmu
@@ -273,7 +311,7 @@ Tanpa izin CSP itu browser memblokir `script.js` dan kiriman datanya.
 3. Tes UTM: buka tautan contoh di bawah dari browser, lalu cek laporan
    **UTM** / filter `utm_source` di dashboard.
 
-## 13. Tautan UTM siap pakai
+## 11. Tautan UTM siap pakai
 
 Pakai tautan ini di tempat kamu membagikan JobTracker, supaya sumbernya
 tercatat presisi walaupun referrer hilang (mis. dari aplikasi Instagram):
@@ -287,32 +325,48 @@ tercatat presisi walaupun referrer hilang (mis. dari aplikasi Instagram):
 
 ## Backup
 
-Data Umami ada di database PostgreSQL `umami`. Backup berkala dengan dump:
+Data Umami ada di volume `umami-db-data`. Backup berkala dengan dump dari
+container database:
 
 ```bash
-sudo -u postgres pg_dump umami | gzip > ~/umami-$(date +%F).sql.gz
+cd /opt/umami
+docker compose exec -T db pg_dump -U umami umami | gzip > ~/umami-$(date +%F).sql.gz
 ```
 
-Simpan file dump di luar VPS (mis. diunduh berkala). Restore ke database
-kosong: `gunzip -c <file> | sudo -u postgres psql umami`.
+Simpan file dump dan salinan `.env` di luar VPS. Restore ke database kosong:
+`gunzip -c <file> | docker compose exec -T db psql -U umami umami`.
 
 ## Update Umami
 
-Baca release notes versi tujuan dulu, backup database, lalu pindah tag,
-install, build, restart. Ganti `v3.5.1` dengan tag rilis yang dituju:
+Baca release notes versi tujuan dulu, backup database, lalu ganti tag image
+di `docker-compose.yml` (mis. dari `3.5.1` ke versi berikutnya), pull, dan
+recreate container. Migrasi database versi baru jalan saat container start.
+Jangan ganti `APP_SECRET` saat update.
 
 ```bash
-sudo -u postgres pg_dump umami | gzip > ~/umami-$(date +%F).sql.gz
-sudo systemctl stop umami
-cd /opt/umami/app
-sudo -u umami git fetch --tags
-sudo -u umami git checkout v3.5.1
-sudo -u umami env HOME=/opt/umami pnpm install --frozen-lockfile
-sudo -u umami env HOME=/opt/umami pnpm build
-sudo systemctl start umami
-journalctl -u umami -n 50 --no-pager
+cd /opt/umami
+docker compose exec -T db pg_dump -U umami umami | gzip > ~/umami-$(date +%F).sql.gz
+# edit tag image umami di docker-compose.yml ke versi tujuan
+docker compose pull umami
+docker compose up -d
+docker compose logs -f umami
 ```
 
-`pnpm build` menjalankan migrasi database versi baru. Jangan ganti
-`APP_SECRET` saat update. Kalau build gagal, service tetap berhenti sampai
-build berhasil; checkout kembali tag sebelumnya, build ulang, lalu start.
+## Menghapus bersih
+
+Kalau Umami mau dicabut: backup dulu kalau datanya masih mau disimpan, lalu
+
+```bash
+cd /opt/umami
+docker compose down -v        # -v ikut menghapus volume database
+sudo rm -rf /opt/umami
+sudo rm /etc/nginx/sites-enabled/analytics /etc/nginx/sites-available/analytics
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Lalu hapus record DNS `analytics` di Cloudflare dan kosongkan
+`VITE_UMAMI_WEBSITE_ID` dari `apps/web/.env.production.local` sebelum build
+web berikutnya. Swapfile kedua dan Docker boleh dibiarkan, keduanya berguna
+untuk service lain; kalau Docker juga mau dicabut,
+`sudo apt-get purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`
+lalu hapus `/var/lib/docker` secara manual.
