@@ -49,12 +49,14 @@ export function googleConfig(env: NodeJS.ProcessEnv = process.env): GoogleConfig
  * auth itu sendiri. Aturan sama dengan destination() di AuthPage.
  */
 export function validateDestination(from: string | null | undefined): string {
+  // Hanya path internal: tolak protocol-relative (//), backslash
+  // (/\host dibaca sebagian browser sebagai //host), spasi/kontrol,
+  // dan halaman auth itu sendiri.
   if (
     from &&
-    from.startsWith("/") &&
+    /^\/[^\s\\]*$/.test(from) &&
     !from.startsWith("//") &&
-    !from.startsWith("/login") &&
-    !from.startsWith("/register")
+    !/^\/(login|register)([/?#]|$)/.test(from)
   ) {
     return from;
   }
@@ -153,7 +155,7 @@ export function parseGoogleClaims(payload: JWTPayload, clientId: string): Google
   if (payload.email_verified !== true) return null;
   return {
     sub: payload.sub,
-    email: payload.email,
+    email: payload.email.trim().toLowerCase(),
     name: typeof payload.name === "string" && payload.name.trim() ? payload.name.trim() : null,
   };
 }
@@ -286,6 +288,7 @@ export async function handleGoogleCallback(c: Context): Promise<Response> {
     }
 
     const { payload } = await jwtVerify(tokenBody.id_token, googleJwks(), {
+      algorithms: ["RS256"],
       issuer: GOOGLE_ISSUERS,
       audience: config.clientId,
     });

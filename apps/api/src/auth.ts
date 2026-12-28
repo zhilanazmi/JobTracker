@@ -7,6 +7,7 @@ import { root, db, withUser } from "./db";
 import { registerSchema, loginSchema } from "@jam/shared";
 import { seedUserData } from "../prisma/seed.js";
 import { HTTPException } from "hono/http-exception";
+import { isHttpsRequest, isProduction } from "./security";
 
 const ACCESS_TTL_SEC = 15 * 60; // 15 menit (prompt §6)
 const REFRESH_TTL_SEC = 30 * 24 * 60 * 60; // 30 hari
@@ -20,17 +21,34 @@ const ARGON2_OPTS = {
 function secret(): Uint8Array {
   const s = process.env.JWT_SECRET;
   if (!s) throw new Error("JWT_SECRET belum diset");
+  if (isProduction() && s.length < 32) {
+    throw new Error("JWT_SECRET production minimal 32 karakter");
+  }
   return new TextEncoder().encode(s);
 }
 
+const JWT_ISSUER = "jobtracker";
+const JWT_AUDIENCE = "jobtracker-web";
+
+/**
+ * Hash dummy dengan parameter Argon2 yang sama: login untuk email yang
+ * tidak terdaftar / akun khusus Google tetap membayar biaya verifikasi
+ * yang sama, sehingga timing tidak membocorkan keberadaan akun.
+ */
+const DUMMY_PASSWORD_HASH =
+  "$argon2id$v=19$m=19456,t=2,p=1$6dBS+NkPAwb4q0fbQ5Qf2w$Ot9uPq6cmow1p68jtwwotu38UjZZi/j4/1JXhkuOJE8";
+
 export function isSecureCookie(c: Context): boolean {
-  // Secure hanya di https; dev http localhost tetap perlu cookie jalan.
-  return new URL(c.req.url).protocol === "https:";
+  // Di production TLS berakhir di Nginx/Cloudflare dan API melihat http,
+  // jadi flag Secure tidak boleh bergantung pada skema request ke API.
+  return isHttpsRequest(c);
 }
 
 export async function issueTokens(c: Context, userId: bigint): Promise<void> {
   const accessToken = await new SignJWT({ sub: userId.toString() })
     .setProtectedHeader({ alg: "HS256" })
+    .setIssuer(JWT_ISSUER)
+    .setAudience(JWT_AUDIENCE)
     .setIssuedAt()
     .setExpirationTime(`${ACCESS_TTL_SEC}s`)
     .sign(secret());
@@ -60,11 +78,15 @@ export async function rotateRefresh(c: Context): Promise<bigint | null> {
 
   const record = await root.refreshToken.findUnique({ where: { tokenHash } });
   if (!record || record.expiresAt < new Date()) {
-    if (record) await root.refreshToken.delete({ where: { id: record.id } });
+    if (record) await root.refreshToken.deleteMany({ where: { id: record.id } });
     return null;
   }
-  // Pakai sekali: hapus lama sebelum issue baru (rotasi).
-  await root.refreshToken.delete({ where: { id: record.id } });
+  // Pakai sekali, atomik: hanya satu request yang berhasil mengklaim
+  // token lama; pemakaian ulang/konkuren kalah dan ditolak.
+  const claimed = await root.refreshToken.deleteMany({
+    where: { id: record.id, tokenHash },
+  });
+  if (claimed.count !== 1) return null;
   await issueTokens(c, record.userId);
   return record.userId;
 }
@@ -83,7 +105,11 @@ export async function requireAuth(c: Context, next: () => Promise<void>): Promis
     throw new HTTPException(401, { message: "Tidak terautentikasi" });
   }
   try {
-    const { payload } = await jwtVerify(token, secret());
+    const { payload } = await jwtVerify(token, secret(), {
+      algorithms: ["HS256"],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    });
     const userId = BigInt(payload.sub as string);
     c.set("userId", userId);
     // Bungkus: sisanya handler berjalan dalam scope user (isolasi terpusat).
@@ -126,8 +152,12 @@ export async function handleLogin(c: Context): Promise<Response> {
   const user = await root.user.findUnique({ where: { email } });
   // Pesan sama untuk email salah / password salah — tidak bocorkan keberadaan akun.
   const invalid = c.json({ error: { code: "INVALID_CREDENTIALS", message: "Email atau password salah" } }, 401);
-  // Akun khusus Google tidak punya password: jawaban generik yang sama.
-  if (!user || !user.passwordHash) return invalid;
+  // Akun khusus Google tidak punya password: jawaban generik yang sama,
+  // dan verifikasi dummy menjaga timing tetap setara.
+  if (!user || !user.passwordHash) {
+    await verify(DUMMY_PASSWORD_HASH, password, ARGON2_OPTS).catch(() => false);
+    return invalid;
+  }
 
   const ok = await verify(user.passwordHash, password, ARGON2_OPTS).catch(() => false);
   if (!ok) return invalid;
