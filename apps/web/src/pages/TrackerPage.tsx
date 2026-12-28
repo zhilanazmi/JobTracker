@@ -9,6 +9,7 @@ import { popVariants, SPRING_SOFT } from "@/lib/motion";
 import { useApplications, useOptions, useChangeStatus, useTimeline, type Application } from "@/hooks/useDashboard";
 import { formatDate } from "@/lib/format";
 import { api } from "@/lib/api";
+import { safeHttpUrl } from "@/lib/url";
 
 /** Job Tracker: table/Kanban, filters, detail drawer, and application CRUD. */
 function rowAccent(a: Application): { cls: string; icon: typeof AlertTriangle; label: string } | null {
@@ -450,11 +451,11 @@ function Drawer({ app, portalName, onChangeStatus, onClose, onEdit, onDelete }: 
               <dd className="text-text-primary">{v}</dd>
             </div>
           ))}
-          {app.linkLowongan && (
+          {safeHttpUrl(app.linkLowongan) && (
             <div>
               <dt className="text-[13px] font-semibold text-text-secondary">Link Lowongan</dt>
               <dd>
-                <a href={app.linkLowongan} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-accent-text hover:underline">
+                <a href={safeHttpUrl(app.linkLowongan)!} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-accent-text hover:underline">
                   Buka lowongan
                 </a>
               </dd>
