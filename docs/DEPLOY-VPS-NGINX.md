@@ -173,7 +173,7 @@ server {
     # Header keamanan halaman web (API memasang headernya sendiri).
     # add_header di location aset di bawah menimpa pewarisan, jadi
     # header yang sama diulang di sana.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "DENY" always;
@@ -212,6 +212,15 @@ Cloudflare. Batasi port 80/443 di firewall hanya untuk rentang IP Cloudflare
 (https://www.cloudflare.com/ips/), atau aktifkan Authenticated Origin Pulls.
 Tanpa itu, penyerang yang tahu IP origin bisa memalsukan header dan melewati
 rate limit per IP.
+
+Statistik pengunjung memakai Cloudflare Web Analytics dengan automatic setup
+di dashboard Cloudflare (menu Analytics & Logs > Web Analytics), jadi tidak
+ada token atau snippet beacon di kode dan automatic setup harus tetap aktif.
+Baris CSP di atas mengizinkan `https://static.cloudflareinsights.com` di
+`script-src` dan `https://cloudflareinsights.com` di `connect-src` khusus
+untuk beacon itu; tanpa izin tersebut browser memblokir beacon dan statistik
+tidak terkumpul. Saat memperbarui konfigurasi Nginx yang sudah berjalan,
+samakan baris CSP-nya dengan contoh ini lalu `nginx -t` dan reload.
 
 Aktifkan config dan validasi sebelum reload:
 
