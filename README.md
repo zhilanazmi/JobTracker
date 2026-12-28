@@ -30,8 +30,8 @@ Pindah ke branch yang mengubah `schema.prisma` di clone yang sudah terinstall? J
 Variabel lingkungan API (di `apps/api/.env` untuk lokal, di environment server untuk produksi):
 
 - `DATABASE_URL`: koneksi MySQL, contohnya `mysql://jam:jampass@localhost:3306/jam`.
-- `JWT_SECRET`: rahasia acak yang panjang, jangan pakai contoh dari mana pun.
-- `WEB_ORIGIN`: origin web, lokal `http://localhost:5173`.
+- `JWT_SECRET`: rahasia acak minimal 32 karakter (di production API menolak boot bila lebih pendek), jangan pakai contoh dari mana pun. Buat dengan `openssl rand -hex 32`.
+- `WEB_ORIGIN`: origin web, lokal `http://localhost:5173`, production wajib `https://...`. Mutasi API menolak request yang Origin-nya tidak persis sama dengan nilai ini.
 - `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`: dari Google Cloud Console. Login Google opsional; tanpa keduanya tombolnya menampilkan pesan belum aktif.
 - `GOOGLE_REDIRECT_URI`: harus persis sama dengan yang didaftarkan di Google Cloud Console untuk lingkungan tersebut, lokal `http://localhost:5173/api/auth/google/callback` (lewat proxy Vite), produksi `https://jobtracker.zhillanazmi.id/api/auth/google/callback`.
 
