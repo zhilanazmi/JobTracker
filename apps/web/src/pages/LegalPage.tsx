@@ -13,6 +13,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const CONTACT_EMAIL = "zhilannazmi@gmail.com";
 const EFFECTIVE_DATE = "28 Desember 2026";
+const PRIVACY_UPDATED_DATE = "29 Desember 2026";
 
 type Section = {
   heading: string;
@@ -54,9 +55,10 @@ const privacySections: Section[] = [
     ],
   },
   {
-    heading: "Cookie dan sesi masuk",
+    heading: "Cookie, sesi masuk, dan statistik pengunjung",
     paragraphs: [
-      "Setelah masuk, aplikasi memasang dua cookie sesi bersifat httpOnly, artinya tidak bisa dibaca oleh JavaScript di browser. Cookie akses berlaku 15 menit dan cookie penyegar berlaku 30 hari. Di server, token penyegar hanya disimpan dalam bentuk hash SHA-256 dan diganti setiap kali dipakai. Cookie ini hanya untuk menjaga kamu tetap masuk, bukan untuk iklan atau pelacakan. Aplikasi ini tidak memakai alat analitik atau pelacak pihak ketiga.",
+      "Setelah masuk, aplikasi memasang dua cookie sesi bersifat httpOnly, artinya tidak bisa dibaca oleh JavaScript di browser. Cookie akses berlaku 15 menit dan cookie penyegar berlaku 30 hari. Di server, token penyegar hanya disimpan dalam bentuk hash SHA-256 dan diganti setiap kali dipakai. Cookie ini hanya untuk menjaga kamu tetap masuk, bukan untuk iklan atau pelacakan.",
+      "Untuk statistik pengunjung, aplikasi memakai Cloudflare Web Analytics. Alat ini mencatat data agregat seperti halaman yang dibuka, sumber kunjungan, negara, serta jenis perangkat dan browser. Cloudflare Web Analytics tidak memasang cookie, tidak memakai fingerprinting, dan datanya tidak dipakai untuk iklan. Statistik ini tidak bisa dipakai untuk mengenali siapa pengunjungnya secara perorangan.",
     ],
   },
   {
@@ -65,6 +67,7 @@ const privacySections: Section[] = [
       "Menjalankan fitur pencatatan lamaran dan menampilkan datamu kembali kepadamu.",
       "Memverifikasi identitas saat kamu masuk, baik dengan password maupun Google.",
       "Menjaga keamanan akun, misalnya membatasi percobaan masuk dan memutus sesi.",
+      "Memahami jumlah dan pola kunjungan secara agregat lewat statistik pengunjung, agar pengelola tahu halaman mana yang dipakai.",
     ],
     paragraphs: [
       "Data dari Google hanya dipakai untuk masuk dan menghubungkan akun. Data itu tidak dipakai untuk iklan, tidak dijual, dan tidak dibagikan untuk tujuan lain di luar yang dijelaskan di halaman ini.",
@@ -73,7 +76,7 @@ const privacySections: Section[] = [
   {
     heading: "Berbagi data ke pihak lain",
     paragraphs: [
-      "Datamu tidak dijual dan tidak dipakai untuk iklan. Data hanya melewati pihak yang memang diperlukan agar layanan berjalan: penyedia server dan database tempat aplikasi ini dihosting, serta Google saat kamu memilih masuk dengan Google. Tautan eksternal yang kamu simpan sendiri, misalnya tautan lowongan atau dokumen, adalah tanggung jawabmu; membuka tautan itu berarti kamu masuk ke layanan pihak lain dengan kebijakan mereka sendiri.",
+      "Datamu tidak dijual dan tidak dipakai untuk iklan. Data hanya melewati pihak yang memang diperlukan agar layanan berjalan: penyedia server dan database tempat aplikasi ini dihosting, Google saat kamu memilih masuk dengan Google, dan Cloudflare untuk statistik pengunjung agregat seperti dijelaskan di atas. Tautan eksternal yang kamu simpan sendiri, misalnya tautan lowongan atau dokumen, adalah tanggung jawabmu; membuka tautan itu berarti kamu masuk ke layanan pihak lain dengan kebijakan mereka sendiri.",
     ],
   },
   {
@@ -194,12 +197,14 @@ function LegalLayout({
   sections,
   otherLabel,
   otherPath,
+  updatedDate = EFFECTIVE_DATE,
 }: {
   title: string;
   intro: string;
   sections: Section[];
   otherLabel: string;
   otherPath: string;
+  updatedDate?: string;
 }) {
   useEffect(() => {
     document.title = `${title} · Job Application Manager`;
@@ -228,7 +233,7 @@ function LegalLayout({
       <article className="mx-auto w-full max-w-3xl px-5 pb-16 sm:px-6">
         <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{title}</h1>
         <p className="mt-3 text-sm font-semibold text-text-muted">
-          Berlaku sejak {EFFECTIVE_DATE}. Terakhir diperbarui {EFFECTIVE_DATE}.
+          Berlaku sejak {EFFECTIVE_DATE}. Terakhir diperbarui {updatedDate}.
         </p>
         <p className="mt-5 text-[15px] leading-relaxed text-text-secondary">{intro}</p>
 
@@ -294,6 +299,7 @@ export function PrivacyPage() {
       sections={privacySections}
       otherLabel="Ketentuan Layanan"
       otherPath="/terms"
+      updatedDate={PRIVACY_UPDATED_DATE}
     />
   );
 }
